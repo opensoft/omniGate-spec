@@ -70,7 +70,7 @@ is `omnigate`, which the ring rules left free. It uses Python 3.12, as the ring 
 | Caller | The factory's clients | `capabilities`, `submit`, `status`, `cancel`, `evidence` |
 | Host | The machine side | Ask for the next launch, redeem a permit, report a start, report a result, report health |
 | Operator | The person who runs this copy | `workers`, `bindings`, `freeze`, `outstanding`, reporting a restored database, and taking a machine out of service or putting it back |
-| Decision | Whoever approved the job, or a named deputy. The Foundry owner for a job that only agents approved, and for a missing isolation level. | Settle a held attempt or decide a level, with a reason |
+| Decision | Whoever approved the job, or a named deputy. The Foundry owner for a job that only agents approved, and for a missing isolation level. | Settle a held attempt, confirm a job after a recovery or decide a level, with a reason |
 
 All four use HTTP with JSON. Each has its own check of who is calling. A caller never sees
 a machine, worker or launcher name.
@@ -164,7 +164,9 @@ of the whole machine. It is therefore kept apart from the database's backups, an
 reports every restore. The restore instructions have to say so first.
 
 The freeze is stored as well. A restart does not end it. The operator ends it by confirming
-the finished comparison.
+the finished comparison. Two losses need more than a comparison. A lost attempt comes back as
+a held one, so that nothing else can start beside it. A lost stop leaves no trace anywhere, so
+each unfinished job waits until its approver confirms it.
 
 A restored database can forget that a permit was used. A permit from before a recovery
 therefore never closes its attempt by expiring. The attempt is held until the machine's
@@ -260,8 +262,10 @@ of factory:
 | The answer to a redemption is lost | The same answer again until the permit expires. One start at most. |
 | A restart at each step of a job | The job continues. One start at most. |
 | A database from before a redemption, then a restart | Frozen both times. The old permit is refused, its expiry frees nothing and the job is held. |
+| A database from before a stop | The stopped job does not start until its approver confirms it |
 | A launcher delivers twice, or stays silent | One start at most, and no resend to another launcher |
 | A machine cut off after its redemption | The attempt is held and its capacity stays reserved. The alert repeats. |
+| A machine that was taken out of service comes back with work still running | It is told to stop and gets nothing new |
 | A private job offered to a community ring | Refused before anything is reserved |
 | A held attempt is settled by the operator, then by the approver | Refused, then closed. No further attempt without a new approval. |
 | The approval is withdrawn during the work | The next contact says stop. No further input. |

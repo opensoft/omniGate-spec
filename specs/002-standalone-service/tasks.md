@@ -4,7 +4,7 @@ Status: draft
 
 - [ ] T001 Try the ring rules from the service's records, against the pass conditions in the design. Record the result.
 - [ ] T002 Add the records and the database steps. Test one job for each job ID, one open attempt, one receipt, one redemption and the race for the last place.
-- [ ] T003 Add the recovery number and its mark. Test a plain restart, a restored database, two changes at once, a missing mark, a missing number, a reported restore, a restart during a freeze and a machine without its journal.
+- [ ] T003 Add the recovery number and its mark. Test a plain restart, a restored database, two changes at once, a missing mark, a missing number, a reported restore, a restart during a freeze, a lost attempt, a lost stop and a machine without its journal.
 - [ ] T004 Add the provisional formats, each taken from the source rules at the recorded revisions. Test that the permit has every listed field.
 - [ ] T005 Add the interfaces to the other parts, with a stand-in for each, two launchers, the counting observer and the test clock.
 - [ ] T006 Add the start checks: the mode, the identity of each part, a supplied key, a foreign database and a setting that would allow more.

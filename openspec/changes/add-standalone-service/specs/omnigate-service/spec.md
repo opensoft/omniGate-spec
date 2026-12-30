@@ -6,7 +6,9 @@ The **source rules** are the texts that the [design](../../design.md#context) li
 its recorded revision. An attempt, a permit, a ring, a sign-out and the isolation levels mean
 what the source rules say. **Never started** means that no input was released and no work
 began. A **held** attempt is one whose outcome is uncertain. A **journal** is a machine's own
-record of what it started and ended.
+record of what it started and ended. A job **has ended** after a verified result, also when the
+command failed, after a stop, or after a decision that it may not run again. Running the same
+work again then needs a new job.
 
 **Current authority** means that all of these hold at the moment of the check:
 
@@ -21,7 +23,8 @@ record of what it started and ended.
 
 The service SHALL follow the source rules at their recorded revisions. When a rule here and a
 source rule disagree, the source rule SHALL apply, and the service SHALL record the
-difference for the Foundry owner. The service SHALL NOT be offered for any mode other than
+difference for the Foundry owner. A rule here that is stricter and keeps every limit of the
+source rules is not a disagreement. The service SHALL NOT be offered for any mode other than
 the standalone test while a source rule is not ratified.
 
 #### Scenario: A rule here would allow more
@@ -358,14 +361,15 @@ Only these SHALL close an attempt:
 - a permit that expired unused
 - a recorded decision under [the rule on held attempts](#requirement-only-the-right-person-settles-a-held-attempt)
 
-In every other case an attempt whose work has ended or cannot be reached SHALL be held.
+When a stop was requested, the proof that the work ended SHALL close the attempt even if its
+result is refused. In every other case an attempt whose work has ended or cannot be reached SHALL be held.
 
 #### Scenario: A permit expires unused
 - **WHEN** a permit passes its expiry with no redemption and no recovery has happened since it was issued
 - **THEN** the attempt closes as never started and its reservation is released once
 
 #### Scenario: A result was refused
-- **WHEN** the machine proves that the work ended and the service refused its result
+- **WHEN** the machine proves that the work ended, the service refused its result and no stop was requested
 - **THEN** the attempt is held, its capacity is released once and no further attempt starts
 
 ### Requirement: An unused permit proves nothing after a recovery
@@ -401,8 +405,9 @@ released only when the machine proves that the work ended or never started, or w
 operator takes a lost machine out of service. This SHALL hold for a stopped job, a held
 attempt and an attempt that a decision closed. Each reservation SHALL be released once.
 
-A machine that is out of service SHALL receive no job, no redemption and no input until it
-has been checked and the operator has put it back.
+A machine that is out of service SHALL receive no job, no redemption, no input and no new
+signed copy of a worker record until it has been checked and the operator has put it back. At
+each contact the service SHALL tell it to stop any work that it still runs.
 
 #### Scenario: The machine is cut off after the redemption
 - **WHEN** a permit was redeemed and neither the machine nor its launcher answers
@@ -418,7 +423,7 @@ has been checked and the operator has put it back.
 
 #### Scenario: A lost machine comes back
 - **WHEN** a machine that the operator took out of service makes contact again
-- **THEN** its reports are recorded, and it receives no job, no redemption and no input until it has been checked and put back
+- **THEN** its reports are recorded, it is told to stop work that still runs, and it receives no job, no redemption and no input until it has been checked and put back
 
 ### Requirement: Only the right person settles a held attempt
 
@@ -490,8 +495,16 @@ SHALL NOT raise the number.
 The service SHALL store such a freeze, and a restart SHALL NOT end it. While it lasts, the
 service SHALL launch nothing and accept no redemption. It SHALL refuse every permit with a
 lower recovery number at any time. The service SHALL compare its records with the machines'
-journals and the approval service, and SHALL hold every job that it cannot account for. Only
-a completed comparison that the operator has confirmed SHALL end the freeze. A machine that
+journals and the approval service, and SHALL hold every job that it cannot account for.
+
+For a job that a claim or a journal shows and the database has lost, the service SHALL create
+a held attempt that is marked as reconstructed. Its number SHALL be higher than any number
+that a journal shows for that job, and it SHALL reserve capacity on each machine that a
+journal names. The rules on held attempts then apply.
+
+A restored database can also have lost a stop. After a recovery, no job that has not ended
+SHALL get a further or first attempt until the person who may settle it confirms that it may
+continue. Only a completed comparison that the operator has confirmed SHALL end the freeze. A machine that
 has lost its journal SHALL be out of service until it has been checked.
 
 #### Scenario: The service restarts before the comparison is done
@@ -500,7 +513,11 @@ has lost its journal SHALL be out of service until it has been checked.
 
 #### Scenario: The approval service knows a job that the database has lost
 - **WHEN** the comparison shows a claim that the service holds and has no record of
-- **THEN** that job is held and nothing starts for it
+- **THEN** a held attempt marked as reconstructed exists for that job, a new approval is refused while it is open, and nothing starts
+
+#### Scenario: The database has lost a stop
+- **WHEN** a waiting job was stopped, the database is restored to a time before the stop and the comparison finds no difference
+- **THEN** the job is not placed until the person who approved it confirms that it may continue
 
 #### Scenario: A machine has lost its journal
 - **WHEN** a machine reports that it has lost its journal
@@ -537,7 +554,7 @@ as an observation only.
 ### Requirement: Each contact tells a machine whether to go on
 
 At each contact from a machine with an open attempt, the service SHALL check current
-authority. Its answer SHALL tell the machine to go on or to stop. The service SHALL send a new signed copy
+authority and whether the machine is in service. Its answer SHALL tell the machine to go on or to stop. The service SHALL send a new signed copy
 of the worker record only after the factory has confirmed the sign-out again.
 
 #### Scenario: The approval is withdrawn during the work

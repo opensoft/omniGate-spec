@@ -69,6 +69,21 @@ All were accepted.
 | N9 | Two rules on capacity disagreed. | There is one rule, and "out of service" is defined. |
 | N10 to N13 | A waiting job had no way out, and some rules had no scenario. | The Foundry owner may decide a level, and the scenarios exist. |
 
+## Final check
+
+The same reviewer checked the changes at
+[`2608715`](https://github.com/opensoft/omniGate-spec/commit/2608715) and followed each path of
+a job through the rules. It found no blocking point, 4 important ones and 1 minor one. All were
+accepted. The changes below have not been reviewed again.
+
+| Point | What was wrong | What changed |
+| --- | --- | --- |
+| F1 | A restored database could have lost a stop, and the job could then start. | After a recovery, each unfinished job waits for its approver. |
+| F2 | A job that the database had lost had no attempt to settle. | A held attempt is reconstructed for it. |
+| F3 | A machine out of service could be told to go on. | It is told to stop. |
+| F4 | "The job has ended" was not defined. | It is, and a verified result ends a job. |
+| F5 | A stopped job with a refused result fitted two rules. | The stop rule applies. |
+
 ## Choices by the author that go beyond the source rules
 
 - **A repeated redemption releases no input once current authority has ended.** The source rules
@@ -77,3 +92,9 @@ All were accepted.
 - **No permit is redeemed for the first time during a freeze.** The source rules only stop new
   launches.
 - **A stopped job never runs again,** even with a new approval. It has to be approved as a new job.
+- **After a recovery, each unfinished job waits for its approver.** The source rules ask only
+  that jobs which cannot be accounted for are held. A lost stop cannot be seen, so all wait.
+
+The reviewer found that the first three do not allow more than a source rule. The first differs from
+the wording of a source rule, so the owner should confirm it. The fourth came after the last
+check.
