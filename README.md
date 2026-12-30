@@ -30,3 +30,8 @@ Topic: `xf-project-omnigate`.
 
 Read the [proposal](openspec/changes/publish-ring-rules/proposal.md) and the
 [feature](specs/001-ring-rules/spec.md).
+
+## The service
+
+Read the [proposal](openspec/changes/add-standalone-service/proposal.md) and the
+[feature](specs/002-standalone-service/spec.md). Both are drafts.
