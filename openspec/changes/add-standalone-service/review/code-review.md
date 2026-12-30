@@ -71,6 +71,10 @@ It also reports five security points that are not faults here. Four say that a p
 file that its operator named on the command line. One says that the test kit uses a shared folder;
 the kit makes a private folder in it.
 
+These five points are still open in SonarCloud, so its check is red on `main` of omniGate-code, and
+of omniGate, which contains that code. The check is not required for a merge. Nobody has accepted
+the points there. That is for the owner to decide.
+
 ## Third review: the corrections themselves
 
 The third reviewer read only what the first two reviews had changed, up to commit
@@ -93,6 +97,22 @@ new faults of the corrections. All were accepted.
 
 The reviewer's scripts and its random runs were repeated on the corrected code. They showed no second
 start and none of these faults. Nobody but the author has read the corrections to R1 to R10.
+
+## Four tests that show too little
+
+[Decision 8](../design.md#8-prove-it-with-counted-tests) lists 56 cases and what must be seen in each.
+When the tests were [offered to openXfactory](https://github.com/opensoft/openXfactory/pull/1427), after the merge, four cases
+turned out to have a test that shows less than this list asks. Every one of the 167 scenarios has a
+test, but the list of cases is a separate one. No fault of the service is known from this.
+
+| Case | What its test does not show |
+| --- | --- |
+| One approved job under two operation IDs | The one start. The test ends before anything starts. |
+| Two jobs for the last place | The same |
+| A normal job on a machine with three copies of one worker | The same |
+| The same, but the machine has not closed the attempt, and the answer then arrives late | The late answer. It never arrives in the test. |
+
+The four tests still have to be completed in omniGate-code.
 
 ## Left as it is
 

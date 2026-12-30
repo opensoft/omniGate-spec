@@ -39,7 +39,8 @@ environment, offline limit of at most 60 minutes, escape test evidence of at mos
 
 ## Constitution Check
 
-Checked against version 1.0.0. There is no departure.
+Checked against version 1.0.0 before the build, and against version 1.0.1 after it. There is no
+departure.
 
 | Principle | How this plan meets it |
 | --- | --- |
@@ -110,8 +111,9 @@ release. The test kit is not part of the installed package.
 
 ## Who builds what
 
-Opus leads and writes the tasks marked `[O]`. Sonnet subagents write the small, well-defined ones
-marked `[S]`. No task is marked `[H]`, because omniGate-code declares no governed invariants.
+Opus led and wrote every task. The plan was that Sonnet subagents write the small, well-defined ones
+marked `[S]`, but Opus wrote these as well. No task is marked `[H]`, because omniGate-code declares
+no governed invariants.
 
 ## The ratified testing rules, scenario by scenario
 
