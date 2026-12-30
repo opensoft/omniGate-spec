@@ -3,8 +3,8 @@
 **Branch**: `002-standalone-service` | **Date**: 2026-12-30 | **Spec**: [spec.md](./spec.md)
 
 Implements the ratified change
-[add-standalone-service](../../openspec/changes/add-standalone-service/proposal.md), see its
-[ratification](../../openspec/changes/add-standalone-service/review/ratification.md).
+[add-standalone-service](../../openspec/changes/archive/2026-12-30-add-standalone-service/proposal.md), see its
+[ratification](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/ratification.md).
 
 ## Summary
 
@@ -39,7 +39,8 @@ environment, offline limit of at most 60 minutes, escape test evidence of at mos
 
 ## Constitution Check
 
-Checked against version 1.0.0. There is no departure.
+Checked against version 1.0.0 before the build, and against version 1.0.1 after it. There is no
+departure.
 
 | Principle | How this plan meets it |
 | --- | --- |
@@ -101,7 +102,7 @@ release. The test kit is not part of the installed package.
 ## Order of work
 
 1. **Try the ring rules as they are,** with the pass conditions in
-   [decision 7](../../openspec/changes/add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
+   [decision 7](../../openspec/changes/archive/2026-12-30-add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
    Record the result in omniGate-code before the service relies on it.
 2. **Records first.** Build the database steps and test them alone.
 3. **Then the path of one job,** with the stand-ins.
@@ -110,8 +111,9 @@ release. The test kit is not part of the installed package.
 
 ## Who builds what
 
-Opus leads and writes the tasks marked `[O]`. Sonnet subagents write the small, well-defined ones
-marked `[S]`. No task is marked `[H]`, because omniGate-code declares no governed invariants.
+Opus led and wrote every task. The plan was that Sonnet subagents write the small, well-defined ones
+marked `[S]`, but Opus wrote these as well. No task is marked `[H]`, because omniGate-code declares
+no governed invariants.
 
 ## The ratified testing rules, scenario by scenario
 

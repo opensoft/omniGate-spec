@@ -1,13 +1,14 @@
 # Tasks: the omniGate service for standalone tests
 
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [data-model.md](./data-model.md) and the
-[ratified requirements](../../openspec/changes/add-standalone-service/specs/omnigate-service/spec.md)
+[ratified requirements](../../openspec/specs/omnigate-service/spec.md)
 
 **Tests**: the change asks for them. A task is done only when its tests are in the same commit.
 
 **Format**: `[ID] [P?] [Story?] [Tier] Description`, then the files that the task may touch and one
-command that proves it. Paths and commands are relative to omniGate-code. The commands run in the
-Python 3.12 environment of `requirements-service.lock`.
+command that proves it. T033 and T035 need more than a command and name it. Paths and commands are
+relative to omniGate-code. The commands run in the Python 3.12 environment of
+`requirements-service.lock`.
 
 ## Phase 1: Setup
 
@@ -70,24 +71,24 @@ Python 3.12 environment of `requirements-service.lock`.
 - [X] T030 [S] Add one deliberately broken version for each group of tests, each with the name of the test that must notice it. It refuses settings for real work — files: `testkit/broken/`, `tests/service/test_broken.py` — verify: `python -m pytest -q tests/service/test_broken.py`
 - [X] T031 [S] List every requirement and scenario of the change with its test. Fail when one is missing, and when a required test is skipped or gives no result — files: `testkit/scenarios.json`, `testkit/coverage.py`, `tests/service/test_scenarios.py`, `testkit/plugin.py`, `tests/conftest.py` — verify: `python -m pytest -q tests/service/test_scenarios.py`
 - [X] T032 [S] Write one result file for each run, with the counts of the observer and the digests of settings and steps, and map it to the shared receipt of the QA Framework — files: `testkit/run.py`, `tests/service/test_result_file.py`, `testkit/plugin.py` — verify: `python -m pytest -q tests/service/test_result_file.py`
-- [X] T033 [O] Run the service tests on GitHub without a key and without a connection outside the test environment — files: `.github/workflows/standalone.yml` — verify: `python -m pytest -q tests`
+- [X] T033 [O] Run the service tests on GitHub without a key and without a connection outside the test environment — files: `.github/workflows/standalone.yml` — verify: `python -m pytest -q tests`, and the checks `service` and `standalone` of [code 3](https://github.com/opensoft/omniGate-code/pull/3)
 - [X] T034 [S] Say in the README how a developer starts the service and its tests — files: `README.md` — verify: `python -m testkit --once`
-- [X] T035 [O] Have an independent reviewer compare the code with the ratified change, and correct what it finds — files: `src/`, `testkit/`, `tests/`, `docs/` — verify: `python -m pytest -q tests`
+- [X] T035 [O] Have an independent reviewer compare the code with the ratified change, and correct what it finds — files: `src/`, `testkit/`, `tests/`, `docs/` — verify: `python -m pytest -q tests`, and the [record](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md) of the reviews
 
 ## How it went
 
 - The tasks were not committed one by one. Each commit of omniGate-code holds several of them with their tests.
 - The `files:` lists were corrected after the build. Some modules became others than planned, and `plan.md` shows the result.
 - Opus wrote the tasks marked `[S]` as well.
-- The [record](../../openspec/changes/add-standalone-service/review/code-review.md) of T035 lists what three reviewers found and what is left.
+- The [record](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md) of T035 lists what three reviewers found and what is left.
 
 ## Land
 
 These steps are in other repositories, so they have no files in omniGate-code.
 
-- Done: the commit from which the first numbered release of the ring rules is cut has a [name](../../openspec/changes/add-standalone-service/review/ratification.md#later-decision-the-commit-for-the-first-ring-rules-release).
-- Merge both pull requests. Then move both recorded versions in omniGate in one pull request.
-- Steps 3.3 to 3.5 of the [change](../../openspec/changes/add-standalone-service/tasks.md) follow.
+- Done: the commit from which the first numbered release of the ring rules is cut has a [name](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/ratification.md#later-decision-the-commit-for-the-first-ring-rules-release).
+- Done: both pull requests have merged, and omniGate records both versions.
+- Done: steps 3.3 to 3.5 of the [change](../../openspec/changes/archive/2026-12-30-add-standalone-service/tasks.md). Its tasks 4.1 and 4.2 stay open, because each waits for another repository.
 
 ## Dependencies
 
