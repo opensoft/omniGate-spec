@@ -1,6 +1,6 @@
 ## 1. Decide
 
-- [ ] 1.1 Brett Heap reviews this change and answers the [open questions](design.md#open-questions). Verify that a record under `review/` names the exact revision and each answer.
+- [ ] 1.1 Brett Heap decides whether this change is [split](design.md#9-offer-a-smaller-first-version), reviews it and answers the [open questions](design.md#open-questions). Verify that a record under `review/` names the exact revision and each answer.
 - [x] 1.2 Have an independent reviewer compare every requirement here with the source rules. The [record](review/independent-review.md) lists each finding and what was done.
 - [x] 1.3 Repeat that comparison on the corrected text and correct it again. The same [record](review/independent-review.md) lists the result.
 

@@ -281,6 +281,40 @@ A required test that is skipped or does not finish counts as failed.
 The test kit also holds one **deliberately broken version** for each group of tests. Each
 breaks one rule and names the test that must notice. This shows that the tests can fail.
 
+The result format of the test kit stays simple enough to be turned into the receipts of
+codeXfactory's QA Framework later. Nothing for that is built here.
+
+### 9. Offer a smaller first version
+
+The roadmap asks for a small first version with seven pass conditions. This change has grown
+beyond that, because the review followed every rule into its rare cases. The owner can choose.
+
+| Choice | The MVP holds | A following step holds |
+| --- | --- | --- |
+| **A. All of it** | Every requirement here | Nothing |
+| **B. Split it** | The seven roadmap conditions and what they strictly need | The parts listed below |
+
+With choice B these parts move to the following step. Until then the service takes the safe
+side, and nothing here allows a second start.
+
+| Part that moves | What the MVP does without it |
+| --- | --- |
+| Noticing a restored database, and the freeze after it | The service runs on a throwaway database for one test run. Restoring one is not supported, and the documents say so. |
+| Settling a held attempt, and the way in for decisions | A held attempt stays held, and so does its capacity, until the test run ends. |
+| A new approval that joins an existing job | It is refused. |
+| Deciding a missing isolation level | The job is refused. |
+| Taking a machine out of service, and the operator's freeze | Neither is offered. |
+| A second launcher | One launcher, which can still repeat and stay silent in a test |
+
+These stay in the MVP even with choice B, because a second start would be possible or a source
+rule would be broken without them: one job for each job ID, the claim, current authority,
+eligibility, the sign-out by the factory, holding an uncertain attempt, and a stop that ends
+the job.
+
+Choice B is suggested. The requirements are written and reviewed either way, so the second
+part can follow without new design work. If the owner chooses it, this change is split in two
+before it is ratified.
+
 ## Alternatives considered
 
 | Alternative | Why not |
@@ -308,6 +342,8 @@ breaks one rule and names the test that must notice. This shows that the tests c
 
 | Question | Suggested answer |
 | --- | --- |
+| Is all of this in the MVP, or is it split? | Split it, as [decision 9](#9-offer-a-smaller-first-version) shows. |
+| Is the MVP a numbered release? The testing rules allow one only when openXfactory's minimum list has service cases, and it has none. | Treat it as a milestone without a release until the list has them. |
 | PostgreSQL or SQLite? | PostgreSQL, for the reasons in decision 4. This is the owner's choice. |
 | May the service be built before the three draft rules are ratified? | Yes, for standalone tests only, as proposed here. |
 | May development versions use omniGate's own stand-ins until openXfactory publishes the shared ones? | Yes. This is an exception to a ratified rule, so it needs the owner. No numbered release may rely on them. |
