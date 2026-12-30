@@ -80,16 +80,18 @@ src/omnigate/service/
 ├── authority.py     current authority, and why a machine is or is not eligible
 ├── admission.py     approval, claim, ring, level and unsupported needs
 ├── placement.py     attempt, reservation, permit and launch
-├── choice.py        the check of a choice and the sign-out
-├── release.py       the redemption and its repeats
+├── choice.py        the check of a choice, the sign-out, the redemption and its repeats
 ├── results.py       start, end, result, the domain's check
 ├── closing.py       what closes or holds an attempt, and what frees a place or a copy
 ├── settle.py        decisions of a person
 ├── recovery.py      the freeze, the comparison and its end
 ├── operate.py       what an operator sees and does
 ├── contact.py       go on or stop, at each contact
+├── callers.py       what a caller may ask about its own jobs
+├── answers.py       the kinds of refusal
+├── moments.py       times as UTC text
 └── api/             the four ways in
-testkit/             stand-ins, machines, observer, clock, settings, broken versions
+testkit/             stand-ins, machines, observer, clock, settings, broken versions, the test runner
 tests/service/       the tests of the service
 ```
 

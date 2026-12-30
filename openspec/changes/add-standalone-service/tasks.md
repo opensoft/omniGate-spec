@@ -7,7 +7,7 @@
 
 ## 2. Build
 
-- [ ] 2.1 Hand off to the feature [002-standalone-service](../../../specs/002-standalone-service/spec.md). Verify that its tests cover every scenario here and every scenario of the three ratified testing rules, with a stated reason for each one that this version cannot meet yet.
+- [x] 2.1 Hand off to the feature [002-standalone-service](../../../specs/002-standalone-service/spec.md). Verify that its tests cover every scenario here and every scenario of the three ratified testing rules, with a stated reason for each one that this version cannot meet yet.
 - [ ] 2.2 Before the service merges, name the commit from which the first numbered release of the ring rules is cut. Verify that this commit cannot start as a service.
 
 ## 3. Land
