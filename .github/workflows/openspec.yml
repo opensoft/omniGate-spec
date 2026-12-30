@@ -26,4 +26,7 @@ jobs:
       - name: Install the locked OpenSpec CLI
         run: npm ci --prefix .github/openspec --ignore-scripts --no-audit --no-fund
       - name: Validate all OpenSpec changes and specs
-        run: .github/openspec/node_modules/.bin/openspec validate --all --strict --no-interactive
+        shell: bash
+        run: |
+          .github/openspec/node_modules/.bin/openspec validate --all --strict --no-interactive --json |
+            jq -e 'if .summary.totals.items > 0 then . else error("OpenSpec found no changes or specs") end'
