@@ -1,22 +1,119 @@
-# Tasks
+# Tasks: the omniGate service for standalone tests
 
-Status: draft
+**Input**: [spec.md](./spec.md), [plan.md](./plan.md), [data-model.md](./data-model.md) and the
+[ratified requirements](../../openspec/changes/add-standalone-service/specs/omnigate-service/spec.md)
 
-- [ ] T001 Try the ring rules from the service's records, against the pass conditions in the design, with the machine's name in the worker field. Record the result.
-- [ ] T002 Add the records and the database steps. Test one job for each job ID, one open attempt for a job, one attempt that takes a worker copy, one receipt, one redemption and the race for the last place.
-- [ ] T003 Add the recovery number and its mark. Test a plain restart, a restored database, two changes at once, a missing mark, a missing number, a reported restore, a restart during a freeze, a second restore, a lost job, a lost attempt whose job is still there, two attempts of one job on two machines, several lost jobs with one worker copy, a job sent again during the freeze, a lost choice, a lost stop, a lost sign-out, a lost out-of-service note, a stop for a permit from before a recovery and a machine without its journal.
-- [ ] T004 Add the provisional formats, each taken from the source rules at the recorded revisions. Test that the permit has every listed field.
-- [ ] T005 Add the interfaces to the other parts, with a stand-in for each, two launchers, the counting observer and the test clock.
-- [ ] T006 Add the start checks: the mode, the identity of each part, a supplied key, a foreign database and a setting that would allow more.
-- [ ] T007 Add admission: the approval, a new approval for an existing job, the claim, the ring, the isolation level and the refusal of every kind of job that this version does not run.
-- [ ] T008 Add the eligibility of a machine and placement. Test each missing, old or conflicting piece of evidence, a machine that reports no fitting worker copy, two jobs for one worker copy and a returned job that may come back.
-- [ ] T009 Add the check of a machine's choice, the sign-out and the sign-in. Test each refused choice, one copy chosen twice, a copy whose earlier work is unproven, a copy used again, several copies at once, an executor that was not tested, a changed choice, a refusal, silence, a cancellation or an expiry meanwhile, a late answer and a lost report.
-- [ ] T010 Add the launch, the redemption, the return of an unused permit and the answer to each contact. Test each check on its own, each wrong use of a permit, a repeat before and after expiry, a repeat with another choice, a repeat after a decision, work on a closed attempt and a job that every machine returned.
-- [ ] T011 Add results, stops and the three separate facts about a result. Test late, repeated and incomplete results, a result that the responsible domain has not checked, also after a stop, input that arrives late or is refused, a stop at each point of a job and a stop that meets a result.
-- [ ] T012 Add held attempts and the operator operations. Test each person who may and may not decide, the alert, a lost machine, a freeze and a further attempt.
-- [ ] T013 Stop and start the service at each step of a job and verify one start at most.
-- [ ] T014 Run all tests with made-up settings for three kinds of factory.
-- [ ] T015 Add a deliberately broken version for each group of tests and verify that the named test fails.
-- [ ] T016 List every requirement and scenario of the change with its test. Verify that none is missing.
-- [ ] T017 Pass the check on GitHub, with no key and no connection outside the test environment.
-- [ ] T018 Move the recorded versions in omniGate after both pull requests have merged.
+**Tests**: the change asks for them. A task is done only when its tests are in the same commit.
+
+**Format**: `[ID] [P?] [Story?] [Tier] Description`, then the files that the task may touch and one
+command that proves it. Paths and commands are relative to omniGate-code. The commands run in the
+Python 3.12 environment of `requirements-service.lock`.
+
+## Phase 1: Setup
+
+**Goal**: The service has its own dependencies, and a test can start a database.
+
+- [ ] T001 [O] Add the `service` extra, the command `omnigate`, the locked dependencies of the service and its tests, and the new packages — files: `pyproject.toml`, `requirements-service.txt`, `requirements-service.lock`, `.gitignore`, `tests/test_interface.py`, `src/omnigate/service/__init__.py` — verify: `python -m pytest -q tests/test_interface.py tests/test_installed.py`
+- [ ] T002 [O] Start a throwaway PostgreSQL server for one test run and give each test its own database — files: `tests/service/conftest.py`, `testkit/__init__.py`, `testkit/database.py`, `tests/service/test_database.py` — verify: `python -m pytest -q tests/service/test_database.py`
+- [ ] T003 [O] Try the ring rules as they are, from the service's own records, against the pass conditions in decision 7, with the machine's name in the worker field and with two owners in one transaction. Write down the result — files: `src/omnigate/service/rules.py`, `tests/service/test_rules.py`, `docs/ring-rules-trial.md` — verify: `python -m pytest -q tests/service/test_rules.py`
+
+## Phase 2: Foundation
+
+**Goal**: Everything that all three stories need. No story starts before this is done.
+
+- [ ] T004 [O] Add the records and one change at a time. Test that the database refuses a second job, open attempt, receipt, redemption and taken worker copy, and that events cannot be changed — files: `src/omnigate/service/records/`, `tests/service/test_records.py` — verify: `python -m pytest -q tests/service/test_records.py`
+- [ ] T005 [O] Add the recovery number, the mark and the signing key as files. Test a plain restart, a missing mark, a missing number, two changes at once and a crash between the steps — files: `src/omnigate/service/records/mark.py`, `src/omnigate/service/start.py`, `tests/service/test_mark.py` — verify: `python -m pytest -q tests/service/test_mark.py`
+- [ ] T006 [O] Add the proofs of the test run and the service's own signatures — files: `src/omnigate/service/identity.py`, `src/omnigate/service/canonical.py`, `testkit/issuer.py`, `tests/service/test_identity.py` — verify: `python -m pytest -q tests/service/test_identity.py`
+- [ ] T007 [O] Add the provisional formats, each taken from the source rules at the recorded revisions. Test that a request with an unknown version or need is refused by name — files: `src/omnigate/service/formats/`, `tests/service/test_formats.py` — verify: `python -m pytest -q tests/service/test_formats.py`
+- [ ] T008 [O] Add the interface to each other part. It uses no answer without a proof of this test run — files: `src/omnigate/service/ports/`, `tests/service/test_ports.py` — verify: `python -m pytest -q tests/service/test_ports.py`
+- [ ] T009 [O] Add a stand-in for each part, the made-up machine, two launchers, the counting observer and the test clock — files: `testkit/parts.py`, `testkit/machine.py`, `testkit/observer.py`, `testkit/world.py`, `tests/service/test_testkit.py` — verify: `python -m pytest -q tests/service/test_testkit.py`
+- [ ] T010 [O] Add the settings and the start checks: the mode, the identity of each part, a supplied key, a foreign database and a setting that would allow more — files: `src/omnigate/service/settings.py`, `src/omnigate/service/start.py`, `src/omnigate/service/app.py`, `src/omnigate/service/__main__.py`, `tests/service/test_start.py` — verify: `python -m pytest -q tests/service/test_start.py`
+- [ ] T011 [O] Add the four ways in, each with its own check of who is calling — files: `src/omnigate/service/api/`, `tests/service/test_api.py` — verify: `python -m pytest -q tests/service/test_api.py`
+
+## Phase 3: User story 1, a developer takes a made-up job to a recorded result
+
+**Goal**: A normal job gives one start, one release of input and one verified result.
+
+- [ ] T012 [US1] [O] Set the isolation level from the facts of a job, and let the Foundry owner decide a missing one — files: `src/omnigate/service/isolation.py`, `tests/service/test_isolation.py` — verify: `python -m pytest -q tests/service/test_isolation.py`
+- [ ] T013 [US1] [O] Add admission: the approval, a new approval for an existing job, the claim, the ring and the refusal of every kind of job that this version does not run — files: `src/omnigate/service/admission.py`, `tests/service/test_admission.py` — verify: `python -m pytest -q tests/service/test_admission.py`
+- [ ] T014 [US1] [O] Add current authority, the eligibility of a machine and placement, with one transaction for the attempt, the reservation and the permit — files: `src/omnigate/service/authority.py`, `src/omnigate/service/placement.py`, `tests/service/test_placement.py` — verify: `python -m pytest -q tests/service/test_placement.py`
+- [ ] T015 [US1] [O] Launch through the launcher that is bound to the kind of host, once — files: `src/omnigate/service/placement.py`, `src/omnigate/service/ports/launcher.py`, `tests/service/test_launch.py` — verify: `python -m pytest -q tests/service/test_launch.py`
+- [ ] T016 [US1] [O] Check a machine's choice, take the worker copy and ask the factory for the sign-out — files: `src/omnigate/service/choice.py`, `tests/service/test_choice.py` — verify: `python -m pytest -q tests/service/test_choice.py`
+- [ ] T017 [US1] [O] Redeem the permit after every check, and answer a repeat — files: `src/omnigate/service/release.py`, `tests/service/test_release.py` — verify: `python -m pytest -q tests/service/test_release.py`
+- [ ] T018 [US1] [O] Record the start, the end and the result, ask the responsible domain and verify. Keep the three facts about a result apart — files: `src/omnigate/service/results.py`, `tests/service/test_results.py` — verify: `python -m pytest -q tests/service/test_results.py`
+- [ ] T019 [US1] [O] Run one normal job through real processes, from `omnigate serve` to the recorded result — files: `tests/service/test_normal_job.py`, `testkit/__main__.py` — verify: `python -m pytest -q tests/service/test_normal_job.py`
+
+## Phase 4: User story 2, a reviewer sees that no case leads to a second start
+
+**Goal**: Every refusal and every fault, counted from outside the service.
+
+- [ ] T020 [US2] [O] Add the rules on what closes or holds an attempt, and on what frees a place and a worker copy — files: `src/omnigate/service/closing.py`, `tests/service/test_closing.py` — verify: `python -m pytest -q tests/service/test_closing.py`
+- [ ] T021 [US2] [O] Add stops, the returned permit and the block on a machine that returned a job — files: `src/omnigate/service/closing.py`, `src/omnigate/service/choice.py`, `tests/service/test_stops.py`, `tests/service/test_returns.py` — verify: `python -m pytest -q tests/service/test_stops.py tests/service/test_returns.py`
+- [ ] T022 [US2] [O] Tell a machine at each contact whether to go on, and send a new signed copy only after the factory confirmed the sign-out — files: `src/omnigate/service/contact.py`, `tests/service/test_contact.py` — verify: `python -m pytest -q tests/service/test_contact.py`
+- [ ] T023 [US2] [O] Let only the right person settle a held attempt, and repeat the alert — files: `src/omnigate/service/settle.py`, `tests/service/test_settle.py` — verify: `python -m pytest -q tests/service/test_settle.py`
+- [ ] T024 [US2] [O] Add what an operator sees and does: freeze, take a machine out of service, put it back, allow a returned job — files: `src/omnigate/service/operate.py`, `tests/service/test_operator.py` — verify: `python -m pytest -q tests/service/test_operator.py`
+- [ ] T025 [US2] [O] Add the freeze after a recovery, the comparison and its end — files: `src/omnigate/service/recovery.py`, `tests/service/test_recovery.py` — verify: `python -m pytest -q tests/service/test_recovery.py`
+- [ ] T026 [US2] [O] Add the lost attempts and steps, each place and worker copy that they keep, and the confirmation of each unfinished job — files: `src/omnigate/service/recovery.py`, `tests/service/test_lost_records.py` — verify: `python -m pytest -q tests/service/test_lost_records.py`
+- [ ] T027 [US2] [O] Stop and start the service at each step of a job, before and after each stored change and each call. Count one start at most — files: `testkit/crash.py`, `tests/service/test_restarts.py` — verify: `python -m pytest -q tests/service/test_restarts.py`
+- [ ] T028 [US2] [S] Lose, repeat and delay each answer between the service, its parts and the machine. Count one start at most — files: `tests/service/test_lost_answers.py` — verify: `python -m pytest -q tests/service/test_lost_answers.py`
+
+## Phase 5: User story 3, a factory needs only its settings
+
+**Goal**: The same tests pass for three made-up factories with the same code.
+
+- [ ] T029 [US3] [S] Add made-up settings for three different kinds of factory and run the tests with each — files: `testkit/settings/`, `tests/service/test_factories.py` — verify: `python -m pytest -q tests/service/test_factories.py`
+
+## Phase 6: Proof
+
+**Goal**: The tests can fail, cover everything and run on GitHub.
+
+- [ ] T030 [S] Add one deliberately broken version for each group of tests, each with the name of the test that must notice it. It refuses settings for real work — files: `testkit/broken/`, `tests/service/test_broken.py` — verify: `python -m pytest -q tests/service/test_broken.py`
+- [ ] T031 [S] List every requirement and scenario of the change with its test. Fail when one is missing, and when a required test is skipped or gives no result — files: `testkit/scenarios.json`, `testkit/coverage.py`, `tests/service/test_scenarios.py` — verify: `python -m pytest -q tests/service/test_scenarios.py`
+- [ ] T032 [S] Write one result file for each run, with the counts of the observer and the digests of settings and steps, and map it to the shared receipt of the QA Framework — files: `testkit/results.py`, `tests/service/test_result_file.py` — verify: `python -m pytest -q tests/service/test_result_file.py`
+- [ ] T033 [O] Run the service tests on GitHub without a key and without a connection outside the test environment — files: `.github/workflows/standalone.yml` — verify: `python -m pytest -q tests`
+- [ ] T034 [S] Say in the README how a developer starts the service and its tests — files: `README.md` — verify: `python -m testkit --once`
+- [ ] T035 [O] Have an independent reviewer compare the code with the ratified change, and correct what it finds — files: `src/`, `testkit/`, `tests/`, `docs/` — verify: `python -m pytest -q tests`
+
+## Land
+
+These steps are in other repositories, so they have no files in omniGate-code.
+
+- Name the commit from which the first numbered release of the ring rules is cut, before the service merges.
+- Merge both pull requests. Then move both recorded versions in omniGate in one pull request.
+- Steps 3.3 to 3.5 of the [change](../../openspec/changes/add-standalone-service/tasks.md) follow.
+
+## Dependencies
+
+- Phase 1 comes first. T003 decides how the service asks the ring rules, so it comes before phase 2.
+- Phase 2 blocks every story.
+- Story 2 needs story 1, because each fault happens to a normal job.
+- Story 3 and phase 6 need story 2.
+- Inside a phase the tasks run in order, because most of them touch `app.py` and the test kit.
+
+## From the earlier list
+
+The ratified list had 18 tasks. Each one is still here.
+
+| Earlier | Now |
+| --- | --- |
+| T001 | T003 |
+| T002 | T004 |
+| T003 | T005, T025 and T026 |
+| T004 | T007 |
+| T005 | T006, T008 and T009 |
+| T006 | T010 |
+| T007 | T012 and T013 |
+| T008 | T014 |
+| T009 | T016 |
+| T010 | T015, T017 and T021 |
+| T011 | T018 and T021 |
+| T012 | T020, T023 and T024 |
+| T013 | T027 and T028 |
+| T014 | T029 |
+| T015 | T030 |
+| T016 | T031 |
+| T017 | T033 |
+| T018 | Under "Land" |
+
+New here are the setup, the four ways in, the answer at each contact, the result file, the README
+and the independent review.
