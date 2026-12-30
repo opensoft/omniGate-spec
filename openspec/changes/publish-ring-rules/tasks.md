@@ -1,6 +1,6 @@
 ## 1. Decide
 
-- [ ] 1.1 Brett Heap reviews and ratifies this change. Verify that a record under `review/` names the exact revision.
+- [x] 1.1 Brett Heap reviews and ratifies this change. Verify that a record under `review/` names the exact revision. See the [record](review/ratification.md).
 
 ## 2. Build
 

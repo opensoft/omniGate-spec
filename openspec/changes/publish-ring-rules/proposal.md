@@ -1,6 +1,7 @@
 # Publish the ring rules from omniGate
 
-Status: draft
+Status: ratified
+Ratified: 2026-12-30 by Brett Heap at `62faeef1`. See the [record](review/ratification.md).
 
 ## Why
 
