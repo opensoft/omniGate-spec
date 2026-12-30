@@ -1,6 +1,6 @@
 # Add the omniGate service, for standalone tests only
 
-Status: draft
+Status: ratified
 
 ## Why
 

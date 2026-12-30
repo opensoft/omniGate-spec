@@ -1,6 +1,6 @@
 ## 1. Decide
 
-- [ ] 1.1 Brett Heap reviews this change and answers the [open questions](design.md#open-questions). Verify that a record under `review/` names the exact revision and each answer.
+- [x] 1.1 Brett Heap reviews this change and answers the [open questions](design.md#open-questions). Verify that a record under `review/` names the exact revision and each answer. See the [record](review/ratification.md).
 - [x] 1.2 Have an independent reviewer compare every requirement here with the source rules. The [record](review/independent-review.md) lists each finding and what was done.
 - [x] 1.3 Repeat that comparison on the corrected text and correct it again. The same [record](review/independent-review.md) lists the result.
 - [x] 1.4 Have a second reviewer compare the text again after the choice of the worker moved to the machine, and correct it. The same [record](review/independent-review.md) lists each finding.

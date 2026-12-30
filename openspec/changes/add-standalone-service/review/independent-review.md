@@ -147,9 +147,16 @@ and found no blocking point, 6 important ones and 8 minor ones. All were accepte
 The reviewer last checked only the changes in
 [`990524a`](https://github.com/opensoft/omniGate-spec/commit/990524a5ae8f667a5e20c455d7301086693623ff).
 It found no blocking point and no way to a second start. Three important points and six minor
-ones were left, all about restored databases or this record. All were accepted: a caller now
+ones were left, all about restored databases, this record and one sentence of the proposal. All
+were accepted: a caller now
 learns during the freeze that the effect is unknown, each lost step of the service counts as lost,
 and no result is verified before the comparison is confirmed.
+
+The reviewer then read
+[`b4cb490`](https://github.com/opensoft/omniGate-spec/commit/b4cb490f5edd65cafcaeeb7e83d4c41a0ba18fbb)
+and found nothing blocking or important. Three minor wording points were left, all about what a
+caller is told during the freeze after a recovery. They were added with the
+[ratification](ratification.md).
 
 ## Choices by the author that go beyond the source rules
 

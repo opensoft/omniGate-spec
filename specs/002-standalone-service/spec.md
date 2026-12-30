@@ -1,10 +1,10 @@
 # Feature 002: the omniGate service for standalone tests
 
-Status: draft
+Status: ratified with the change below
 
 Implements the change [add-standalone-service](../../openspec/changes/add-standalone-service/proposal.md).
 It is stage 2 of the [roadmap](https://github.com/opensoft/omniGate/blob/main/ROADMAP.md).
-It starts only after the owner has ratified that change.
+The owner ratified that change on December 30, 2026, see the [record](../../openspec/changes/add-standalone-service/review/ratification.md).
 
 ## What a user gets
 

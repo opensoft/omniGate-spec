@@ -828,14 +828,17 @@ missing, it SHALL NOT start. A plain restart SHALL NOT raise the number.
 
 The service SHALL store such a freeze, and a restart SHALL NOT end it. While it lasts, the
 service SHALL launch nothing, create no job, accept no choice or redemption and verify no result.
-It SHALL record each result and stop request that arrives. It SHALL refuse every permit with a
-lower recovery number at any time. The service SHALL compare its records with the machines'
-journals, the approval service and the factory's worker record, and SHALL hold every job that
-it cannot account for.
+It SHALL record each result and stop request that arrives. A stop request for a job that the
+database has lost SHALL apply once the comparison has found that job. The service SHALL refuse
+every permit with a lower recovery number at any time. It SHALL compare its records with the
+machines' journals, the approval service and the factory's worker record, and SHALL hold every job
+that it cannot account for.
 
-An identical repeat of a request SHALL get its first receipt when the database still has it. Any
-other submission during the freeze, and a stop request for a job that the database does not have,
-SHALL get an answer in the unknown class with the job ID.
+An identical repeat of a request from an authorized caller SHALL get its first receipt when the
+database still has it. Any other submission during the freeze that no rule here refuses SHALL get
+an answer in the unknown class with the job ID. During the freeze, a stop request or a status
+question SHALL get that same answer when the database does not have the job, and also when the
+caller may not see the job. The answer then does not show whether the job exists.
 
 A job needs a held attempt when a claim shows the job and the database has lost it, or when a
 journal or a sign-out shows an attempt or a step of an attempt that the database has lost. This
