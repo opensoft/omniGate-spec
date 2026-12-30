@@ -117,12 +117,12 @@ nothing outside omniGate can come to rely on a provisional format.
 
 **The stand-ins need an exception.** The testing rules say that omniGate's tests use the
 shared stand-ins as a published package from openXfactory. That package does not exist yet.
-The proposal is to use own stand-ins until then, for development versions only. No numbered
-release may rely on them. The owner decides this in the [open questions](#open-questions).
+The owner allows own stand-ins until then, for development versions only. No numbered
+release may rely on them.
 
 ### 4. Keep the records in PostgreSQL
 
-The owner has settled that omniGate has its own database. This decision chooses the kind.
+The owner has settled that omniGate has its own database, and that it is PostgreSQL.
 
 | Record | Holds |
 | --- | --- |
@@ -172,7 +172,7 @@ A restored database can forget that a permit was used. A permit from before a re
 therefore never closes its attempt by expiring. The attempt is held until the machine's
 journal or a decision settles it.
 
-PostgreSQL is proposed for tests and for real use alike. The testing rules say that only
+PostgreSQL is used for tests and for real use alike. The testing rules say that only
 settings may differ between the two, and a second kind of database would be a second path
 that the tests do not cover. The tests start a throwaway database on the same machine.
 
@@ -284,44 +284,14 @@ breaks one rule and names the test that must notice. This shows that the tests c
 The result format of the test kit stays simple enough to be turned into the receipts of
 codeXfactory's QA Framework later. Nothing for that is built here.
 
-### 9. Offer a smaller first version
-
-The roadmap asks for a small first version with seven pass conditions. This change has grown
-beyond that, because the review followed every rule into its rare cases. The owner can choose.
-
-| Choice | The MVP holds | A following step holds |
-| --- | --- | --- |
-| **A. All of it** | Every requirement here | Nothing |
-| **B. Split it** | The seven roadmap conditions and what they strictly need | The parts listed below |
-
-With choice B these parts move to the following step. Until then the service takes the safe
-side, and nothing here allows a second start.
-
-| Part that moves | What the MVP does without it |
-| --- | --- |
-| Noticing a restored database, and the freeze after it | The service runs on a throwaway database for one test run. Restoring one is not supported, and the documents say so. |
-| Settling a held attempt, and the way in for decisions | A held attempt stays held, and so does its capacity, until the test run ends. |
-| A new approval that joins an existing job | It is refused. |
-| Deciding a missing isolation level | The job is refused. |
-| Taking a machine out of service, and the operator's freeze | Neither is offered. |
-| A second launcher | One launcher, which can still repeat and stay silent in a test |
-
-These stay in the MVP even with choice B, because a second start would be possible or a source
-rule would be broken without them: one job for each job ID, the claim, current authority,
-eligibility, the sign-out by the factory, holding an uncertain attempt, and a stop that ends
-the job.
-
-Choice B is suggested. The requirements are written and reviewed either way, so the second
-part can follow without new design work. If the owner chooses it, this change is split in two
-before it is ratified.
-
 ## Alternatives considered
 
 | Alternative | Why not |
 | --- | --- |
 | Wait for the shared formats and stand-ins from openXfactory | The drafts are not ratified and the formats are not started. Nothing could be built or learned until then. |
 | Write the request and permit formats here for good | Callers and machines rely on them, so the ratified layout puts them in openXfactory. |
-| SQLite in place of PostgreSQL | Simpler to install, with one file and no server. Several programs may use it, but only one can write at a time, and it has no built-in way to keep a second copy ready. The owner may prefer it for small installations. |
+| SQLite in place of PostgreSQL | Simpler to install, with one file and no server. Several programs may use it, but only one can write at a time, and it has no built-in way to keep a second copy ready. |
+| Split this change into a smaller first version and a following step | Offered to the owner, who chose to keep all of it in the first version. |
 | SQLite for tests and PostgreSQL for real use | The tests would not cover the database that real work uses. |
 | Offer all three modes from the start | Two of them need real approvals or real machines, and a mistake there could start real work. |
 | Agent work in the first service | It needs openBot, a key broker and a spending balance. The drafts also start with a fixed command. |
@@ -338,15 +308,24 @@ before it is ratified.
 | The tests need a database server | It is a throwaway one on the same machine. No outside connection is used. |
 | The first service is too small to be useful | It is the base for the roadmap's next stages. Each added kind of job is its own change. |
 
+## Decided by the owner
+
+Brett Heap answered these in the working session on December 29, 2026 (Pacific time). They are
+not yet a ratification of this change.
+
+| Question | Answer |
+| --- | --- |
+| Is all of this in the first version, v0.0.2, or is it split? | All of it |
+| PostgreSQL or SQLite? | PostgreSQL |
+| May the service be built before the draft rules are ratified? | Yes, for standalone tests only |
+| May development versions use omniGate's own stand-ins until openXfactory publishes the shared ones? | Yes. No numbered release may rely on them. |
+| Is v0.0.2 a numbered release? | No, a milestone until openXfactory's minimum list has service cases |
+
 ## Open Questions
 
 | Question | Suggested answer |
 | --- | --- |
-| Is all of this in the MVP, or is it split? | Split it, as [decision 9](#9-offer-a-smaller-first-version) shows. |
-| Is the MVP a numbered release? The testing rules allow one only when openXfactory's minimum list has service cases, and it has none. | Treat it as a milestone without a release until the list has them. |
-| PostgreSQL or SQLite? | PostgreSQL, for the reasons in decision 4. This is the owner's choice. |
-| May the service be built before the three draft rules are ratified? | Yes, for standalone tests only, as proposed here. |
-| May development versions use omniGate's own stand-ins until openXfactory publishes the shared ones? | Yes. This is an exception to a ratified rule, so it needs the owner. No numbered release may rely on them. |
+| May a repeated redemption release no input once current authority has ended? A draft source rule promises the same answer to a repeat. | Yes, the stricter reading |
 | How is the first numbered release of the ring rules kept apart from the service? | Cut it from the commit before the service merges. The testing rules ask much more of a release that can start as a service. |
 | Is the roadmap changed so that the four open rules no longer come first? | Yes, as decision 6 proposes. |
 | Where does the machine-side program live? | Not decided here. The roadmap's first real machine needs the answer. |
