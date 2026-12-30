@@ -1,0 +1,29 @@
+name: openspec
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openspec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENSPEC_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      # Match openXfactory's CLI and dependency lock. OpenSpec 2.4.2
+      # rejects the factory's origin metadata in strict mode.
+      - name: Install the locked OpenSpec CLI
+        run: npm ci --prefix .github/openspec --ignore-scripts --no-audit --no-fund
+      - name: Validate all OpenSpec changes and specs
+        run: .github/openspec/node_modules/.bin/openspec validate --all --strict --no-interactive
