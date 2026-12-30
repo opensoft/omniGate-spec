@@ -1,8 +1,8 @@
 # Feature 001: ring rules in omniGate-code
 
-Status: draft
+Status: ratified with the change below
 
-Implements the change [publish-ring-rules](../../openspec/changes/publish-ring-rules/proposal.md),
+Implements the change [publish-ring-rules](../../openspec/changes/archive/2026-12-30-publish-ring-rules/proposal.md),
 which covers steps 2.2 and 2.3 of the
 [parent plan](https://github.com/opensoft/openXfactory/pull/1414).
 

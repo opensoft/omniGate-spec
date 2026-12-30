@@ -28,8 +28,9 @@ Topic: `xf-project-omnigate`.
 
 ## Ring rules
 
-Read the [proposal](openspec/changes/publish-ring-rules/proposal.md) and the
-[feature](specs/001-ring-rules/spec.md).
+Read the [requirements](openspec/specs/ring-rules/spec.md) and the
+[feature](specs/001-ring-rules/spec.md). The
+[approved change](openspec/changes/archive/2026-12-30-publish-ring-rules/proposal.md) is archived.
 
 ## The service
 

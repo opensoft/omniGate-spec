@@ -1,6 +1,6 @@
 # Plan
 
-Status: draft
+Status: ratified with the change publish-ring-rules
 
 Use Python 3.12 and Node.js 22 on Linux, as the source does.
 
