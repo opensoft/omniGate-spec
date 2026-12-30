@@ -2,9 +2,9 @@
 
 Status: ratified with the change below
 
-Implements the change [add-standalone-service](../../openspec/changes/add-standalone-service/proposal.md).
+Implements the change [add-standalone-service](../../openspec/changes/archive/2026-12-30-add-standalone-service/proposal.md).
 It is stage 2 of the [roadmap](https://github.com/opensoft/omniGate/blob/main/ROADMAP.md).
-The owner ratified that change on December 30, 2026, see the [record](../../openspec/changes/add-standalone-service/review/ratification.md).
+The owner ratified that change on December 30, 2026, see the [record](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/ratification.md).
 
 ## What a user gets
 

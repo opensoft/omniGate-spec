@@ -3,8 +3,8 @@
 **Branch**: `002-standalone-service` | **Date**: 2026-12-30 | **Spec**: [spec.md](./spec.md)
 
 Implements the ratified change
-[add-standalone-service](../../openspec/changes/add-standalone-service/proposal.md), see its
-[ratification](../../openspec/changes/add-standalone-service/review/ratification.md).
+[add-standalone-service](../../openspec/changes/archive/2026-12-30-add-standalone-service/proposal.md), see its
+[ratification](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/ratification.md).
 
 ## Summary
 
@@ -102,7 +102,7 @@ release. The test kit is not part of the installed package.
 ## Order of work
 
 1. **Try the ring rules as they are,** with the pass conditions in
-   [decision 7](../../openspec/changes/add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
+   [decision 7](../../openspec/changes/archive/2026-12-30-add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
    Record the result in omniGate-code before the service relies on it.
 2. **Records first.** Build the database steps and test them alone.
 3. **Then the path of one job,** with the stand-ins.
