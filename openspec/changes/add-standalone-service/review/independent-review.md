@@ -1,4 +1,4 @@
-# Independent review of the first draft
+# Independent reviews
 
 Status: record
 
@@ -84,6 +84,35 @@ accepted. The changes below have not been reviewed again.
 | F4 | "The job has ended" was not defined. | It is, and a verified result ends a job. |
 | F5 | A stopped job with a refused result fitted two rules. | The stop rule applies. |
 
+## Review after the choice of the worker moved to the machine
+
+The owner asked that omniGate picks the machine and that the machine picks the worker. Another AI
+session drafted that change, and the author corrected it. A new AI reviewer then compared
+[`c552a69`](https://github.com/opensoft/omniGate-spec/commit/c552a692dfaa2de3a60a139faac95dd3275afabd)
+with the source rules. It read this record only after it had written down its own findings. It
+reported 5 blocking, 13 important and 9 minor points. All were accepted. Several of them were
+already in the earlier text.
+
+| Point | What was wrong | What changed |
+| --- | --- | --- |
+| V1, blocking | A repeated redemption could get input after a decision had closed the attempt, so a job could start twice. | Input goes only to an open attempt whose checks all hold. |
+| V2, blocking | After a restore, a lost attempt was rebuilt only when its job was lost too. | It is rebuilt in both cases. |
+| V3, blocking | After a restore, a lost choice freed its worker copy. | The copy stays blocked until its work is proven to have ended. |
+| V4, blocking | An executor had to be listed, but not tested on that machine. | The escape tests and the qualification must cover it. |
+| V5, blocking | The list of differences from the drafts was incomplete. | It has seven entries and stands in the rules. |
+| V6 | A returned job could wait for ever. | A closed attempt there or the operator lifts the block, and a taken copy no longer counts as left. |
+| V7 | "Never started" did not fit an answer that was lost. | It now means that the machine received nothing and began nothing. |
+| V8 | A silent attempt on a reachable machine was never held. | It is held when a deadline passes. |
+| V9 to V11 | A lost machine, a lost out-of-service note or a second restore could block or escape the freeze. | Each has a rule. |
+| V12 | It was unclear when a worker copy is free again. | One list says so. |
+| V13 | A choice was accepted for a closed attempt. | It is refused. |
+| V14 | Work of a closed attempt was not told to stop. | It is. |
+| V15 | Two rules disagreed on repeating a launch. | A launch is not sent again. |
+| V16, V17 | Two ratified ring rules had no place: the domain's own check of a result, and proof that nothing of an attempt remains. | Both are required. |
+| V18 | The owner's wishes on a worker's identity and on lessons were not carried out. | Decision 9 says how, and what is still open. |
+
+Nine rules had no scenario and now have one. The minor points are corrected too.
+
 ## Choices by the author that go beyond the source rules
 
 - **A repeated redemption releases no input once current authority has ended.** The source rules
@@ -94,6 +123,8 @@ accepted. The changes below have not been reviewed again.
 - **A stopped job never runs again,** even with a new approval. It has to be approved as a new job.
 - **After a recovery, each unfinished job waits for its approver.** The source rules ask only
   that jobs which cannot be accounted for are held. A lost stop cannot be seen, so all wait.
+- **A worker copy stays taken after a decision** until its work is proven to have ended or its
+  machine was checked. The source rules let the factory sign the worker in earlier.
 
 The reviewer found that the first three do not allow more than a source rule. The first differs from
 the wording of a source rule, so the owner should confirm it. The fourth came after the last

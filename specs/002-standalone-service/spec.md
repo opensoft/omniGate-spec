@@ -28,6 +28,7 @@ It starts only after the owner has ratified that change.
 10. Each deliberately broken version fails the test that it names.
 11. The tests pass on GitHub with no key and no connection outside the test environment.
 12. A machine's choice of worker is checked before any input is released. A refused choice, a silent factory and a returned permit each give no release of input and no start.
+13. Several copies of one worker can work at the same time, and no copy does two jobs at once.
 
 ## Not included
 

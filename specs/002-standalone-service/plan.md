@@ -34,7 +34,9 @@ records, as the owner decided.
 
 The [testing rules](https://github.com/opensoft/openXfactory/blob/main/openspec/changes/give-omnigate-its-own-triad/specs/factory-component-assembly/spec.md)
 are an entry condition for this feature. This table says what this version does for each
-of their scenarios.
+scenario of the three requirements on testing. The other three requirements concern how the
+repositories fit together. One of their scenarios reaches this version, "A factory setting would
+allow more". It is covered: the service refuses to start with such a setting.
 
 | Scenario | This version |
 | --- | --- |

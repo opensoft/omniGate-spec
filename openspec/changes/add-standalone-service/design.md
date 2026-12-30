@@ -35,7 +35,7 @@ the parts that would then have to change.
 **Not in this change.** Real work, a combination test, agents and models, keys, sandboxes,
 node maintenance, record lookups, governed hosts and clearing, the installer, and GitHub
 Actions. None of the source rules is changed here. [Decision 9](#9-let-the-machine-side-choose-the-worker)
-lists where this version differs from two drafts.
+lists where this version differs from the three drafts.
 
 ## Decisions
 
@@ -74,8 +74,8 @@ is `omnigate`, which the ring rules left free. It uses Python 3.12, as the ring 
 | Way in | Who uses it | Operations |
 | --- | --- | --- |
 | Caller | The factory's clients | `capabilities`, `submit`, `status`, `cancel`, `evidence` |
-| Host | The machine side | Ask for the next launch, show a permit with its choice, return a permit unused, report a start, report a result, report health and its worker copies |
-| Operator | The person who runs this copy | `workers`, `bindings`, `freeze`, `outstanding`, reporting a restored database, and taking a machine out of service or putting it back |
+| Host | The machine side | Ask for the next launch, show a permit with its choice, return a permit unused, report a start, report a result, prove an end or that nothing started, hand over its journal or report it lost, report health and its worker copies |
+| Operator | The person who runs this copy | `workers`, `bindings`, `freeze`, `outstanding`, reporting a restored database, confirming a completed comparison, allowing a returned job on a machine again, and taking a machine out of service or putting it back |
 | Decision | Whoever approved the job, or a named deputy. The Foundry owner for a job that only agents approved, and for a missing isolation level. | Settle a held attempt, confirm a job after a recovery or decide a level, with a reason |
 
 All four use HTTP with JSON. Each has its own check of who is calling. A caller never sees
@@ -89,7 +89,8 @@ that a stand-in and the real part can be exchanged by settings alone.
 | Approval service | The job's ID, the single claim on it, whether the approval is current and what digest it covers, who approved, whether that was a person or an agent, who the named deputy is, and a place to record the outcome |
 | Factory's worker record | Which workers are qualified and approved for a command, signing a worker copy out to a machine, confirming that again, signing it in, and showing which sign-outs are open |
 | Enrollment service | The binding of worker copies to machines, whether a lease is current, and whether a host proof is genuine |
-| Evidence records | Escape test results, the signed setup of a machine and its ring qualification |
+| Evidence records | Escape test results, the signed setup of a machine and its ring qualification, each with the executors that it covers |
+| Responsible domain | Its independent check of a result, and later whether it approves the use of that result |
 | Ring records | Membership, the rings a machine has selected, the device plan, consent, device limits, and the sources, kinds of work and data that a ring permits |
 | Launcher | `describe`, `launch`, `observe`, `cancel`, `list_owned` |
 | Clock | The time. A test controls it. |
@@ -100,7 +101,8 @@ bound to that launcher. The tests use a second, pushing launcher as well.
 
 **A health report is also how a machine learns that it must stop.** A machine that may only
 connect outward has no other way to hear it. The answer says whether to go on, and carries a
-new signed copy of the worker record when the factory has confirmed the sign-out again.
+new signed copy of the worker record when the factory has confirmed the sign-out again. Work
+whose attempt is closed here is told to stop as well.
 
 ### 3. Use provisional formats until the shared ones exist
 
@@ -153,7 +155,9 @@ Four rules keep a second start impossible.
   worker copy and a second redemption of a permit are each refused by the database itself,
   not only by the program.
 - **Repeat outgoing calls from a list.** A sign-out, an end report or an outcome is stored
-  with the change that causes it and sent until the other side confirms it.
+  with the change that causes it and sent until the other side confirms it. A launch request
+  is not repeated after a possible delivery. The attempt then waits for the machine or for
+  the permit's expiry.
 
 The **recovery number** is kept outside the database, as the working rules require. Beside it
 the service keeps a **mark** with the number of its last change. The order is always the same:
@@ -171,10 +175,22 @@ The mark cannot help when it is restored together with the database, for example
 of the whole machine. It is therefore kept apart from the database's backups, and the operator
 reports every restore. The restore instructions have to say so first.
 
+The mark also misses one case. After a restore the change numbers start again from a lower
+number, so an old backup can look newer than the mark. The database therefore holds the
+recovery number too. When the two numbers differ, the service freezes.
+
 The freeze is stored as well. A restart does not end it. The operator ends it by confirming
-the finished comparison. Two losses need more than a comparison. A lost attempt comes back as
-a held one, so that nothing else can start beside it. A lost stop leaves no trace anywhere, so
-each unfinished job waits until its approver confirms it.
+the finished comparison. Some losses need more than a comparison.
+
+- **A lost attempt** comes back as a held one, also when the database still has its job. Nothing
+  else can start beside it. Its machine's capacity and its worker copy stay taken.
+- **A lost choice or sign-out** of an attempt that the database still has is handled the same way.
+- **A lost stop** leaves no trace anywhere, so each unfinished job waits until its approver
+  confirms it. The approver sees what the comparison found.
+- **A lost note that a machine was out of service** leaves no trace either, so the operator
+  confirms the state of each machine.
+- **A journal that cannot be read** does not block the end of the freeze once its machine is out
+  of service.
 
 A restored database can forget that a permit was used. A permit from before a recovery
 therefore never closes its attempt by expiring. A stop or a refused sign-out does not close it
@@ -250,6 +266,11 @@ machine's lease, before it reserves anything. No worker is chosen at that moment
 therefore gives the machine's own name in both places and checks the chosen worker itself. The
 ratified rule text says nothing about a worker, so this changes no rule. The trial covers it.
 
+Two ratified ring rules shape a result and the end of an attempt. The responsible domain has to
+check a result independently before it is accepted, so a stand-in gives that answer. Capacity may
+not serve another ring while it is unproven that nothing of the last attempt remains, so the
+proof of an end has to show that.
+
 If the trial fails, the service keeps its own checks for now. A test then compares them with
 the ring rules on those same steps. The other shared steps, such as invitations and
 installation, are not decisions of this service.
@@ -268,8 +289,13 @@ of factory:
 | A new approval while an attempt is held, then after a decision | Refused, then one further attempt on the same job |
 | A job stopped at each point before its start, with its approval still current | No start and no further attempt |
 | Two jobs for the last place | One start |
+| Two jobs and one fitting worker copy on a machine with room for both | One is placed there |
 | A machine with missing or old evidence, or one that reports no fitting worker copy | No reservation |
 | A normal job on a machine with three copies of one worker | One accepted choice, one sign-out, one start |
+| Three jobs at once, on two machines, each with its own copy of one worker | Three accepted choices and three starts |
+| A worker copy after its job ended and was signed in | It can be chosen again |
+| An executor that is listed but was not tested on this machine | The choice is refused. No release of input. |
+| A choice for a closed attempt, and a refused choice sent again | Refused. No sign-out, and no choice used up. |
 | A chosen worker that is unqualified or unapproved, a copy bound to another machine or reported by two, or an unlisted executor | The choice is refused each time. No release of input. |
 | Two attempts choose one worker copy | One choice is accepted |
 | A choice of a worker copy whose earlier work is not proven to have ended | Refused, also after a decision closed that attempt |
@@ -282,18 +308,26 @@ of factory:
 | Approval withdrawn, a stop requested or evidence ended just before the start | No release of input and no start |
 | A permit that is reused, expired or shown by another machine | Refused each time and recorded. No further start. |
 | The answer to a redemption is lost | The same answer and the same choice again until the permit expires. One start at most. |
+| The same, but a decision closed the attempt or the machine was out of service meanwhile | The repeat gets no input and is told to stop. No start on that machine. |
+| The same, and the machine proves that nothing arrived | The attempt closes as never started. A further attempt may follow. |
+| A redeemed permit with no report of a start, on a machine that still answers | Held after the start deadline |
 | The same one-time value with another choice | Refused and recorded |
 | A restart at each step of a job, also between the choice and the input | The job continues with the same choice. One start at most. |
 | A database from before a redemption, then a restart | Frozen both times. The old permit is refused, its expiry frees nothing and the job is held. |
 | A database from before a stop | The stopped job does not start until its approver confirms it |
-| A launcher delivers twice, or stays silent | One start at most, and no resend to another launcher |
+| A database that has the job and lost its attempt, or has the attempt and lost its choice | One held attempt. No second start, and the worker copy stays blocked. |
+| A backup from before an earlier recovery whose last number is above the mark | Frozen again |
+| A machine without its journal, or one whose out-of-service note is lost | The freeze ends only after the operator has settled that machine |
+| A launcher delivers twice, or stays silent | One start at most, and no launcher gets the attempt again |
 | A machine cut off after its redemption | The attempt is held and its capacity stays reserved. The alert repeats. |
-| A machine that was taken out of service comes back with work still running | It is told to stop and gets nothing new |
+| A machine that was taken out of service comes back with work still running, or a machine still works on a closed attempt | It is told to stop and gets nothing new |
+| A machine cannot show that nothing of an attempt remains | Its capacity and worker copy stay taken |
 | A private job offered to a community ring | Refused before anything is reserved |
 | A held attempt is settled by the operator, then by the approver | Refused, then closed. No further attempt without a new approval. |
 | The approval is withdrawn during the work | The next contact says stop. No further input. |
 | A stop meets a finished job | One outcome. Capacity is released once. |
 | A result from a closed attempt, or after ring membership ended | Recorded and not used |
+| A result that the responsible domain has not checked, or rejects | Not verified. The attempt is held. |
 | A freeze during live work | No new launch and no first redemption. Results, stops and health reports still arrive. |
 | A caller without access asks about a job | A refusal that does not say whether the job exists |
 | Each wrong mode, identity, key, database or limit in the settings | The service does not start and names the setting |
@@ -322,8 +356,8 @@ A job now takes these steps.
 2. **Permit.** omniGate issues the permit. It names the machine and no worker.
 3. **Choose.** The machine side shows the permit with its choice and a one-time value.
 4. **Check.** omniGate checks the worker's qualification and approval, that its profile is the
-   one in the permit, the binding of that worker copy to this machine, that the copy is free
-   and that the executor is listed. It
+   one in the permit, the binding of that worker copy to this machine, that the copy is free,
+   that the executor is listed and that it was tested on this machine. It
    stores an accepted choice. A refused choice changes nothing, and the machine may choose
    again a limited number of times.
 5. **Sign out.** omniGate asks the factory to sign the worker copy out. This request is stored
@@ -338,7 +372,12 @@ database refuses a second open attempt for a job and a second use of a worker co
 continues from the stored choice.
 
 **A worker copy stays taken until its work is proven to have ended.** A decision can close an
-attempt while its work may still run. The worker copy then stays taken, as the capacity does.
+attempt while its work may still run. The worker copy then stays taken. When the operator has
+taken a lost machine out of service, its copies stay taken until it was checked and put back.
+
+**Input goes only to an open attempt.** A machine may repeat a redemption whose answer was lost.
+When a decision has closed the attempt meanwhile, the repeat gets nothing, because the job may
+already run elsewhere.
 
 **When nothing was released, the attempt can close cleanly.** Until step 6 no input has left
 omniGate. A refused sign-out, a cancellation, an expired permit or a returned permit therefore
@@ -347,24 +386,34 @@ a sign-out that arrives late is signed in again.
 
 **A job does not go back and forth.** A machine with no fitting worker returns the permit with
 its proof. The job does not go back to that machine until its report of worker copies has
-changed. The same holds when the machine used up its choices or the factory refused its choice.
+changed, another attempt there has closed, or the operator allows it. The same holds when the
+machine used up its choices or the factory refused its choice.
 
 **The executor is recorded and widens nothing.** This version still runs one fixed command
-with no agent. The settings list the executors of each kind of host, and a result must name
-the accepted one. The machine side applies the safety limits to every executor. That is a
+with no agent. The settings list the executors of each kind of host. The machine's escape tests
+must have covered the chosen one in exactly that version, because a pass counts only for what was
+tested. A result must name the accepted executor. The machine side applies the safety limits to every executor. That is a
 rule for the machine side and is not tested by this service.
 
-**Differences from the draft source rules.** These four are the exceptions that the
-requirement "The source rules come first" refers to. They apply in the standalone test mode
-only, and they count only once the owner has ratified this change. Neither draft is edited
-here.
+**The identity of a worker.** The worker rules give the worker's record to a service of the
+factory that is separate from omniGate, and this version keeps that. omniGate stores the
+worker's ID, version and copy number with each attempt, so it can always say which worker did a
+job. A copy brings back nothing that it learned.
 
-| Draft rule | Where | This version |
-| --- | --- | --- |
-| "omniGate SHALL choose the worker for each attempt", and a launcher or runtime may not "choose, change or suggest a binding worker choice" | Working rules, "Placement and capacity belong to omniGate" | omniGate chooses the machine. The machine side chooses the worker, and omniGate checks the choice. |
-| omniGate "SHALL issue no permit without that check-out" | The same requirement | The permit is issued first. No input is released without the sign-out. |
-| "A factory worker SHALL have at most one active node binding", and the factory signs out "one active copy of a worker at a time" | Working rules, "Scoped worker location and availability", and the worker rules, "Check-out and check-in of a worker", which also say that "several active copies of one worker are outside this version" | A worker may have several copies, on one machine and on several. Each copy has its own number, binding and sign-out. |
-| The permit binds the "factory worker reference", the "binding revision" and the "check-out and worker version" | Shared rules, "Host-redeemed start permit" | The permit leaves these open. They are stored with the attempt at the redemption, before any input is released. |
+**Differences from the draft source rules.** These rows quote the drafts for the seven exceptions
+in the requirement "The source rules come first". They apply in the standalone test mode only,
+and they count only once the owner has ratified this change. They touch all three drafts and no
+ratified text. No draft is edited here.
+
+| No. | Draft rule | Where | This version |
+| --- | --- | --- | --- |
+| 1 | "omniGate SHALL choose the worker for each attempt", and a launcher or runtime may not "choose, change or suggest a binding worker choice" | Working rules, "Placement and capacity belong to omniGate" | omniGate chooses the machine. The machine side chooses the worker, and omniGate checks the choice. |
+| 2 | omniGate "SHALL issue no permit without that check-out". While the factory is silent, "no check-out and no permit exist". | Working rules, the same requirement, and the worker rules, "Check-out and check-in of a worker" | The permit is issued first. No input is released without the sign-out. |
+| 3 | "A factory worker SHALL have at most one active node binding", and claims from two hosts block "that worker". Placements respect "both the worker limit and the shared host limit". The factory signs out "one active copy of a worker at a time". "Several active copies of one worker are outside this version. They need a later decision on merging lessons and sharing limits." | Working rules, "Scoped worker location and availability" and "Placement and capacity belong to omniGate", and the worker rules, "Check-out and check-in of a worker" | A worker may have several copies, on one machine and on several. Each copy has its own number, binding and sign-out and does one job at a time. A conflict blocks the copy. No limit counts all copies of a worker together. |
+| 4 | The permit binds the "factory worker reference", the "binding revision" and the "check-out and worker version" | Shared rules, "Host-redeemed start permit" | The permit leaves these open. They are stored with the attempt after the choice, before any input is released. |
+| 5 | For a worker without current evidence, "omniGate excludes the worker before reserving capacity or releasing inputs" | Worker rules, "A worker claims an unverified skill" | The machine's report is checked before the reservation, and the chosen worker after it. No input is released to an unfit worker. |
+| 6 | An attempt stays open until, among others, "a cancellation before any permit was issued" closes it | Shared rules, "One open attempt per job" | The permit now comes before the sign-out. A stop closes the attempt as never started also after the permit, as long as the factory has not answered. No input was released. |
+| 7 | The end report carries "references to any proposals that the worker returned" | Working rules, "Placement and capacity belong to omniGate" | Nothing that a copy learned comes back, so the report names no proposal. |
 
 One further point is not a difference in this version. The working rules place the action
 checks, the key use and the sandbox in openBot. The owner wants the machine side to apply the
@@ -431,10 +480,12 @@ Brett Heap said these on December 29, 2026 (Pacific time), in another working se
 | How is the first numbered release of the ring rules kept apart from the service? | Cut it from the commit before the service merges. The testing rules ask much more of a release that can start as a service. |
 | Is the roadmap changed so that the four open rules no longer come first? | Yes, as decision 6 proposes. |
 | Where does the machine-side program live? | Not decided here. The roadmap's first real machine needs the answer. |
-| May omniGate differ from the two drafts in the four places that decision 9 lists? | Yes, for standalone tests. The drafts are then changed in openXfactory and openXfoundry-spec before any other mode. |
+| May omniGate differ from the three drafts in the seven places that decision 9 lists? | Yes, for standalone tests. The drafts are then changed in openXfactory and openXfoundry-spec before any other mode. |
 | When no worker on a machine fits, does the job go to another machine? | Yes, as decision 9 says. The owner has not confirmed this. |
 | How often may a machine choose again after a refused choice? | Three times, as a setting that a factory may lower. |
 | Does each worker copy get its own copy number? | Yes. A result then shows which copy did the job, and two machines that report one copy can be told apart. |
 | Does a worker copy run one job at a time, and stay taken until its work is proven to have ended? | Yes |
-| Does omniGate check the executor against a list in the settings? | Yes, by version and digest, as it does for a launcher. |
+| Does omniGate check the executor against a list in the settings, and against what was tested on the machine? | Yes, by version and digest. An executor that was not tested there is refused. |
+| Does "omniGate holds the identity of a worker" mean more than storing its ID, version and copy number with each attempt? | Not in this version. The factory keeps the worker's record, as the worker rules say. |
+| Is there a limit on how many copies of one worker may work at once? | Not in this version. The worker rules leave that to a later decision. |
 | Who writes the service cases of the minimum list? | openXfactory, as the ratified plan says. The tests in decision 8 are offered as their first draft. |

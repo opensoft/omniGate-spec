@@ -4,10 +4,12 @@ Say what the first omniGate service does, what it refuses and how it is tested a
 
 The **source rules** are the texts that the [design](../../design.md#context) lists, each at
 its recorded revision. An attempt, a permit, a ring, a sign-out and the isolation levels mean
-what the source rules say. **Never started** means that no input was released and no work
-began. A **held** attempt is one whose outcome is uncertain. A **journal** is a machine's own
+what the source rules say. **Never started** means that the machine received no input and began
+no work. The service's own records show this only while no input was released. After that, only
+the machine can prove it. A **held** attempt is one whose outcome is uncertain. A **journal** is a machine's own
 record of what it started and ended. A job **has ended** after a verified result, also when the
-command failed, after a stop, or after a decision that it may not run again. Running the same
+command failed, after a stop, after a decision that it may not run again, or when its isolation
+level turns out to be unsupported. Running the same
 work again then needs a new job.
 
 The **machine side** is the program on each machine, which the drafts call omniManager. A
@@ -29,22 +31,34 @@ sign-out and the release of input for it. An accepted choice alone does not rede
 ### Requirement: The source rules come first
 
 The service SHALL follow the source rules at their recorded revisions. When a rule here and a
-source rule disagree, the source rule SHALL apply, and the service SHALL record the
-difference for the Foundry owner. A rule here that is stricter and keeps every limit of the
-source rules is not a disagreement. The service SHALL NOT be offered for any mode other than
-the standalone test while a source rule is not ratified.
+source rule disagree, the source rule SHALL apply, and the difference SHALL be recorded in the
+design for the Foundry owner. A rule here that is stricter and keeps every limit of the source
+rules is not a disagreement. The service SHALL NOT be offered for any mode other than the
+standalone test while a source rule is not ratified.
 
-The differences that the [design](../../design.md#9-let-the-machine-side-choose-the-worker)
-lists as approved by the owner are exceptions. There the rule here SHALL apply, in the
-standalone test mode only, and the service SHALL record each one for the Foundry owner.
+These seven differences from the draft source rules are exceptions. The owner approves them by
+ratifying this change, and they SHALL hold in the standalone test mode only. There the rule here
+SHALL apply. The [design](../../design.md#9-let-the-machine-side-choose-the-worker) quotes the
+words of each draft.
+
+1. The machine side chooses the worker, and the service checks the choice.
+2. The permit is issued before the factory signs the worker copy out. The input still waits for the sign-out.
+3. One worker may have several copies. A conflict blocks the copy and not the worker, and no limit counts the copies of one worker together.
+4. The permit leaves the worker open until a choice is accepted.
+5. An unfit worker is refused after capacity was reserved, and not before.
+6. A stop closes an attempt whose permit was issued, as long as the factory has not answered.
+7. The report of an ended attempt names no proposals that a worker returned.
+
+The owner has also allowed omniGate's own stand-ins in development versions, until openXfactory
+publishes the shared ones. A numbered release SHALL NOT rely on them.
 
 #### Scenario: A rule here would allow more
-- **WHEN** a rule here would allow something that a source rule refuses
-- **THEN** the service refuses it and records the difference for the Foundry owner
+- **WHEN** a rule here would allow something that a source rule refuses, and the difference is not one of the listed exceptions
+- **THEN** the service refuses it, and the design records the difference for the Foundry owner
 
 #### Scenario: A listed exception applies
 - **WHEN** the machine side shows its choice of a worker, which a draft source rule gives to omniGate
-- **THEN** the service follows the rule here, because the design lists that difference as approved by the owner
+- **THEN** the service checks that choice, because this difference is a listed exception
 
 ### Requirement: The first service starts for standalone tests only
 
@@ -117,6 +131,10 @@ or a need that it does not know.
 - **WHEN** a request asks for a change to an outside service
 - **THEN** the service refuses it
 
+#### Scenario: A request has an unknown version
+- **WHEN** a request names a version that the service does not know
+- **THEN** the service refuses it and reserves nothing
+
 ### Requirement: The service sets the isolation level
 
 The service SHALL set the isolation level itself, with the rules that the Foundry owner
@@ -124,7 +142,8 @@ approved, from the job's rights, the origin of its code, its data, its network a
 credentials. It SHALL NOT take a level from the request. A job that needs level 2 or 3 SHALL
 be refused as unsupported. When a fact is missing or no rule fits, the job SHALL wait without
 a reservation until the Foundry owner decides the level of that job or the job is stopped. The
-decision SHALL be recorded and SHALL cover only the digest of that job.
+decision SHALL be recorded and SHALL cover only the digest of that job. When the owner decides
+level 2 or 3, the job SHALL end as unsupported.
 
 #### Scenario: A request claims a lower level
 - **WHEN** a request claims level 1 and its facts show administrator rights, protected data or the open internet
@@ -137,6 +156,10 @@ decision SHALL be recorded and SHALL cover only the digest of that job.
 #### Scenario: The Foundry owner decides a level
 - **WHEN** a job waits for a level and the Foundry owner decides level 1 for its digest
 - **THEN** that job may be placed at level 1, and the approved rules stay unchanged
+
+#### Scenario: The Foundry owner decides a higher level
+- **WHEN** a job waits for a level and the Foundry owner decides level 2 or 3
+- **THEN** the job has ended as unsupported, and nothing was reserved for it
 
 ### Requirement: A job names one ring that its approval covers
 
@@ -176,6 +199,10 @@ automated client gave for its own request.
 #### Scenario: The claim cannot be confirmed
 - **WHEN** the approval service does not answer the request for the claim
 - **THEN** nothing is reserved and the same request for the claim is repeated
+
+#### Scenario: An agent approves its own request
+- **WHEN** the approval of a job was given by the agent or automated client that requested it
+- **THEN** the service refuses the job and reserves nothing
 
 ### Requirement: A new approval joins the job that it is for
 
@@ -231,20 +258,21 @@ The service SHALL place a job only on a machine where all of these are current a
 
 - the machine's lease
 - the machine's health report, no older than its limit
-- the machine's report that it holds a free worker copy whose profile is qualified for the skill and the fixed command
+- the machine's report that it holds a worker copy whose profile is qualified for the skill and the fixed command, with at least one such copy left for this job
 - ring membership, the owner's selection of the ring, the device plan, and consent to install and to run work
 - a setup from the publisher's signed release and a passed ring qualification for that profile
-- escape test evidence for level 1 that covers the needed setup, including its network, and is at most 30 days old
+- escape test evidence for level 1 that covers the needed setup, its network and at least one listed executor, and is at most 30 days old
 - a ring that permits the job's source and kind of work, and a release of the job's data for that ring
 - capacity on the machine and the ring
 
-A machine's report of its worker copies SHALL count as a hint only. The check of the choice
-SHALL decide whether a worker may do the job. In this version the stand-ins SHALL supply this
+A machine's report of its worker copies SHALL count as a hint only. A copy that an open attempt
+there has taken, or still has to choose, SHALL NOT count as left. The check of the choice SHALL
+decide whether a worker may do the job. In this version the stand-ins SHALL supply this
 evidence ready-made. Missing, old or conflicting evidence SHALL exclude the machine, and an
 operator SHALL be able to see why.
 
 #### Scenario: A machine reports no fitting worker
-- **WHEN** a machine's report shows no free worker copy with a qualified profile
+- **WHEN** a machine's report shows no worker copy with a qualified profile that is left for the job
 - **THEN** that machine receives no job, and the job may wait for another machine of its ring
 
 #### Scenario: Evidence is too old
@@ -258,6 +286,10 @@ operator SHALL be able to see why.
 #### Scenario: A ring requirement is missing
 - **WHEN** consent, the device plan or the ring qualification is missing for a machine
 - **THEN** the machine receives no job from that ring
+
+#### Scenario: Two jobs meet one worker copy
+- **WHEN** a machine has room for two jobs and reports one fitting worker copy, and two jobs wait for it
+- **THEN** one job is placed there, and the other one waits or goes to another machine of its ring
 
 ### Requirement: Placement and reservation are one step
 
@@ -290,16 +322,16 @@ The service SHALL issue one expiring, single-use permit for each attempt. It SHA
 - the start deadline, the run deadline and the offline limit, which SHALL be at most 60 minutes
 
 The permit SHALL name no worker. It SHALL say that the worker, its version, the worker copy,
-the executor, the sign-out and the binding revision are fixed at the redemption. The service
-SHALL store them with the attempt before it releases any input. From then on they SHALL bind
-the attempt as the fields of the permit do.
+the executor, the binding revision and the sign-out are added after it was issued. The service
+SHALL store the accepted choice, and later the sign-out, with the attempt before it releases
+any input. From then on they SHALL bind the attempt as the fields of the permit do.
 
 The other fields that the source rules list belong to agents, keys, spending and sandboxes.
 The permit SHALL say that they are not used.
 
 #### Scenario: A permit is issued
 - **WHEN** the service issues a permit
-- **THEN** every listed field has a value, the fields of the choice are marked as fixed at the redemption, and every unused field is marked as not used
+- **THEN** every listed field has a value, the fields of the choice and the sign-out are marked as added later, and every unused field is marked as not used
 
 #### Scenario: The work order changes after approval
 - **WHEN** one allowed action, address or the command differs from the approved digest
@@ -310,31 +342,41 @@ The permit SHALL say that they are not used.
 When a machine shows a permit, it SHALL show its choice with it. The service SHALL accept a
 choice only when all of these hold:
 
-- the factory's binding places that worker copy on this machine, and the binding revision is current
+- the attempt is open, its permit has neither expired nor been redeemed, launches are not frozen and current authority holds
+- the current binding places that worker copy on this machine, and its revision is the newest one
 - no other machine reports the same worker copy
 - the worker's profile is the one that the permit names
 - the qualification of the worker's profile for the skill and the fixed command is current, and so is the factory's approval of that worker for it
-- the worker copy is not taken by another attempt
+- the worker copy is free
 - the settings list the executor for this kind of host, by version and digest
+- the machine's escape test evidence, its setup and the qualification of the profile cover this executor, by version and digest
 
 Several copies of one worker MAY be on one machine and on several machines, and each MAY run
 its own job. The service SHALL store an accepted choice before it answers. An accepted choice
 SHALL stay with the attempt and SHALL NOT change.
 
 An accepted choice SHALL take the worker copy for that attempt, and the database itself SHALL
-refuse a second attempt that takes it. The worker copy SHALL be free again only when the
-attempt has closed, its capacity was released and the factory has confirmed the end of the
-sign-out.
+refuse a second attempt that takes it. The worker copy SHALL be **free** again only when all of
+these hold:
+
+- the attempt has closed
+- the factory has confirmed the end of the sign-out
+- the attempt closed as never started, the machine has proven the end of the work, or the machine was out of service and has been checked and put back
+
+When two machines report one worker copy, the service SHALL accept no choice of it until one of
+them reports that it no longer holds it, or until the operator has taken one of them out of
+service. The last report of a silent machine SHALL still count.
 
 A refused choice SHALL release no input, SHALL reserve nothing and SHALL be recorded. The
 machine MAY then show another choice with a new one-time value, until the permit expires and at
-most as often as the settings allow. A repeat of a refused choice with its one-time value SHALL
-get the same refusal and SHALL NOT count again.
+most as often as the settings allow. Only a refusal because of the choice itself SHALL count. A
+repeat of a refused choice with its one-time value SHALL get the same refusal and SHALL NOT
+count again.
 
 While the machine waits after an accepted choice, it SHALL ask again with the same one-time
 value and a new host proof. The service SHALL then check again and answer with the present
-state. It SHALL refuse a new one-time value for that permit. Naming an executor SHALL NOT widen what this version runs:
-the job stays one fixed command with no agent.
+state. It SHALL refuse a new one-time value for that permit. Naming an executor SHALL NOT widen
+what this version runs: the job stays one fixed command with no agent.
 
 #### Scenario: A machine chooses a free copy
 - **WHEN** a machine that holds three copies of a qualified worker shows one free copy and a listed executor
@@ -349,12 +391,12 @@ the job stays one fixed command with no agent.
 - **THEN** the service refuses the choice, because the machine was checked for the profile in the permit
 
 #### Scenario: The chosen copy belongs to another machine
-- **WHEN** the choice names a worker copy that the factory's binding places on another machine, or under an older binding revision
+- **WHEN** the choice names a worker copy that the binding places on another machine, or under an older binding revision
 - **THEN** the service refuses the choice and releases no input
 
 #### Scenario: Two machines report one worker copy
 - **WHEN** two machines report the same copy number of one worker
-- **THEN** the service accepts no choice of that copy until the conflict is resolved, and the other copies of that worker stay usable
+- **THEN** the service accepts no choice of that copy until one machine no longer reports it or was taken out of service, and the other copies of that worker stay usable
 
 #### Scenario: One copy is chosen twice
 - **WHEN** two attempts receive a choice of the same worker copy at the same time
@@ -383,6 +425,30 @@ the job stays one fixed command with no agent.
 #### Scenario: A machine changes an accepted choice
 - **WHEN** a machine shows another worker, worker copy or executor after its choice was accepted
 - **THEN** the service refuses it and records it, and the accepted choice stays
+
+#### Scenario: Several copies of one worker work at once
+- **WHEN** two jobs on one machine and a third on another machine each choose their own copy of the same worker
+- **THEN** all three choices are accepted, and the three jobs run at the same time with one start each
+
+#### Scenario: The program tries to take a worker copy twice
+- **WHEN** a second attempt that takes the same worker copy is written to the database directly
+- **THEN** the database refuses it
+
+#### Scenario: A worker copy is used again
+- **WHEN** a verified result has closed an attempt, its machine has proven the end of the work and the factory has confirmed the end of the sign-out
+- **THEN** a choice of that worker copy for another attempt is accepted
+
+#### Scenario: The executor was not tested on this machine
+- **WHEN** the settings list the chosen executor and the machine's escape test evidence or the profile's qualification does not cover its version and digest
+- **THEN** the service refuses the choice and releases no input
+
+#### Scenario: A choice comes for a closed attempt
+- **WHEN** a machine shows a permit with a fitting choice after a stop has closed the attempt
+- **THEN** the service refuses it, takes no worker copy and asks for no sign-out
+
+#### Scenario: A refused choice is repeated
+- **WHEN** a machine repeats a refused choice with the same one-time value
+- **THEN** it gets the same refusal, and the number of choices that it has left stays the same
 
 ### Requirement: The factory signs the worker copy out before any input is released
 
@@ -424,29 +490,38 @@ A machine that has no fitting worker copy SHALL be able to return the permit wit
 that the work never started. The service SHALL then close the attempt as never started and
 release its reservation once. When a sign-out was requested, it SHALL report the end to the
 factory until the factory confirms it. The service SHALL refuse a return after it has released
-input.
+input. The machine MAY then still prove that it received no input and began no work.
 
 A further attempt MAY follow under [the rule on further
 attempts](#requirement-a-further-attempt-needs-proof-or-a-new-approval). The service SHALL NOT
 place the job again on a machine that returned it, used up its choices or chose a worker copy
-that the factory refused, until that machine's report of its worker copies has changed. When
-no other machine can take the job, the job SHALL wait.
+that the factory refused, until one of these has happened: that machine's report of its worker
+copies has changed, another attempt there has closed, or the operator has allowed it. When no
+other machine can take the job, the job SHALL wait.
 
 #### Scenario: No worker on the machine fits
 - **WHEN** a machine returns a permit with its proof that the work never started
 - **THEN** the attempt closes as never started, its reservation is released once, and a further attempt may go to another machine
 
 #### Scenario: A job does not go back and forth
-- **WHEN** every machine of the ring has returned the job and none has changed its report
+- **WHEN** every machine of the ring has returned the job, and nothing has changed on them since
 - **THEN** the job waits with no attempt, and an operator can see the reason
 
 #### Scenario: The factory refuses and nothing changes
-- **WHEN** the factory refused the sign-out and the machine still reports the same worker copies
+- **WHEN** the factory refused the sign-out, and nothing has changed on that machine since
 - **THEN** the job is not placed on that machine again, and it goes to another machine of its ring or waits
 
 #### Scenario: A return comes after the input
 - **WHEN** a machine returns a permit after the service released input for it
 - **THEN** the service refuses the return, and the rules for a redeemed permit apply
+
+#### Scenario: A returned job is placed again
+- **WHEN** a machine returned a job because its only fitting worker copy was busy, and the attempt that used this copy has closed
+- **THEN** the job may be placed on that machine again, even when its report still names the same worker copies
+
+#### Scenario: The operator allows a returned job
+- **WHEN** a cause outside the machine was corrected, such as a missing approval of its worker, and the operator allows the job there again
+- **THEN** the job may be placed on that machine again, with new checks
 
 ### Requirement: A redemption checks everything again
 
@@ -479,14 +554,21 @@ renewal that keeps the machine and the profile SHALL NOT invalidate a permit.
 - **WHEN** the host proof is missing, too old or names another host, lease or permit
 - **THEN** the redemption fails and no input is released
 
+#### Scenario: The lease is renewed after the permit was issued
+- **WHEN** the machine's lease is renewed for the same machine and profile before the redemption
+- **THEN** the permit stays valid, and the redemption succeeds when every check holds
+
 ### Requirement: One permit allows one start
 
 The service SHALL refuse a permit that was redeemed before, has expired or is shown by
 another machine, and SHALL record each such use. When the same machine repeats a redemption
 with the same one-time value, before it reports a start and before the permit expires, the
 service SHALL give the same answer, with the same choice. It SHALL refuse the same one-time
-value with another choice and SHALL record it. It SHALL release no input to a repeat when
-current authority no longer holds.
+value with another choice and SHALL record it.
+
+The service SHALL release input, also to a repeat, only while the attempt is open, the machine
+is in service and every check of a redemption still holds. Otherwise it SHALL release nothing
+and SHALL tell the machine to stop.
 
 #### Scenario: A permit is used wrongly
 - **WHEN** a permit is shown with a new one-time value after its redemption, after its expiry or by another machine
@@ -505,8 +587,16 @@ current authority no longer holds.
 - **THEN** the service refuses it and releases no input, and the attempt stays open because it was redeemed
 
 #### Scenario: Authority ends between a redemption and its repeat
-- **WHEN** the lease, the approval, ring membership, the selection or consent ends, or a stop is requested, before the same machine repeats its redemption
+- **WHEN** any part of current authority, the worker's qualification or approval, or the isolation evidence ends, or a stop is requested, before the same machine repeats its redemption
 - **THEN** the repeat releases no input and tells the machine to stop
+
+#### Scenario: A repeat comes after a decision
+- **WHEN** a redeemed attempt was held, a decision closed it, and its machine then repeats the redemption with the same one-time value before the permit expires
+- **THEN** the repeat releases no input and tells the machine to stop, whether or not the job may run again
+
+#### Scenario: A repeat comes after the machine was out of service
+- **WHEN** a machine was taken out of service after its redemption, was checked and put back, and then repeats the redemption before the permit expires
+- **THEN** the repeat releases no input, because the reservation no longer stands
 
 ### Requirement: Few things close an attempt
 
@@ -520,7 +610,9 @@ Only these SHALL close an attempt:
 - a recorded decision under [the rule on held attempts](#requirement-only-the-right-person-settles-a-held-attempt)
 
 When a stop was requested, the proof that the work ended SHALL close the attempt even if its
-result is refused. In every other case an attempt whose work has ended or cannot be reached SHALL be held.
+result is refused. In every other case an attempt whose work has ended or cannot be reached
+SHALL be held. An attempt whose permit was redeemed SHALL also be held when its start deadline
+passes with no report of a start, or its run deadline with no proven end.
 
 #### Scenario: A permit expires unused
 - **WHEN** a permit passes its expiry with no redemption and no recovery has happened since it was issued
@@ -529,6 +621,14 @@ result is refused. In every other case an attempt whose work has ended or cannot
 #### Scenario: A result was refused
 - **WHEN** the machine proves that the work ended, the service refused its result and no stop was requested
 - **THEN** the attempt is held, its capacity is released once and no further attempt starts
+
+#### Scenario: A reachable machine reports no start
+- **WHEN** a permit was redeemed, the start deadline passes with no report of a start, and the machine still sends health reports
+- **THEN** the attempt is held and the alert is raised, so that the right person can settle it
+
+#### Scenario: The input never arrived
+- **WHEN** the input was released, the answer was lost, and the machine proves that it received no input and began no work
+- **THEN** the attempt closes as never started, its capacity is released once, and a further attempt needs no new approval
 
 ### Requirement: An unused permit proves nothing after a recovery
 
@@ -566,11 +666,14 @@ The service SHALL keep two questions apart: whether the work has ended, and whet
 may close or run again. Once a permit was redeemed, or may have been, capacity SHALL be
 released only when the machine proves that the work ended or never started, or when the
 operator takes a lost machine out of service. This SHALL hold for a stopped job, a held
-attempt and an attempt that a decision closed. Each reservation SHALL be released once.
+attempt and an attempt that a decision closed. Each reservation SHALL be released once. Proof
+that the work ended SHALL also show that nothing of the attempt remains which the next one could
+read. Without that, the capacity and the worker copy SHALL stay taken.
 
 A machine that is out of service SHALL receive no job, no redemption, no input and no new
-signed copy of a worker record until it has been checked and the operator has put it back. At
-each contact the service SHALL tell it to stop any work that it still runs.
+signed copy of a worker record until it has been checked and the operator has put it back. The
+check SHALL show that no earlier work still runs there and that nothing of it remains. At each
+contact the service SHALL tell the machine to stop any work that it still runs.
 
 #### Scenario: The machine is cut off after the redemption
 - **WHEN** a permit was redeemed and neither the machine nor its launcher answers
@@ -582,11 +685,15 @@ each contact the service SHALL tell it to stop any work that it still runs.
 
 #### Scenario: Proof arrives after the decision
 - **WHEN** a decision has closed an attempt and the machine later proves that its work ended
-- **THEN** the capacity of that attempt is released once and nothing else changes
+- **THEN** the capacity of that attempt is released once, its worker copy becomes free once the factory has confirmed the end, and nothing else changes
 
 #### Scenario: A lost machine comes back
 - **WHEN** a machine that the operator took out of service makes contact again
 - **THEN** its reports are recorded, it is told to stop work that still runs, and it receives no job, no redemption and no input until it has been checked and put back
+
+#### Scenario: Something of the attempt may remain
+- **WHEN** a machine reports that the work ended and cannot show that nothing of the attempt remains
+- **THEN** its capacity and the worker copy stay taken, also for a job of another ring
 
 ### Requirement: Only the right person settles a held attempt
 
@@ -614,12 +721,25 @@ SHALL do nothing else.
 - **WHEN** an attempt stays held past its alert time
 - **THEN** the alert is repeated and nothing else changes
 
+#### Scenario: A deputy decides
+- **WHEN** a deputy that the approver named settles a held attempt
+- **THEN** the decision counts, and the record names the deputy and the approver
+
+#### Scenario: Only agents approved the job
+- **WHEN** a held attempt belongs to a job that only agents approved
+- **THEN** the Foundry owner may settle it, and the service refuses everyone else
+
+#### Scenario: An agent tries to decide
+- **WHEN** an agent or automated client tries to settle a held attempt
+- **THEN** the service refuses and the attempt stays held
+
 ### Requirement: Records are stored before an answer leaves
 
 The service SHALL store each change before it sends the answer. After a restart it SHALL
 continue from its records and SHALL rely on nothing that was held in memory alone. It SHALL
 store each call that another service must receive together with the change that causes it, and
-SHALL repeat that call until it is confirmed.
+SHALL repeat that call until it is confirmed. A launch request is the one exception. After a
+possible delivery the service SHALL NOT send it again.
 
 #### Scenario: The service restarts during a job
 - **WHEN** the service stops and starts again at any step between the submission and the recorded result
@@ -634,12 +754,13 @@ SHALL repeat that call until it is confirmed.
 The service SHALL write its changes in one order and SHALL number them in the order in which
 they become final. It SHALL keep a recovery number and a mark with the number of the last
 change outside the database and its backups. It SHALL move the mark before any answer or
-outgoing call for that change leaves.
+outgoing call for that change leaves. It SHALL also store the recovery number in the database.
 
 The service SHALL freeze and raise the recovery number when the database is older than the
-mark, when the mark is missing for a database that holds records, or when the operator reports
-a restore. When the recovery number itself is missing, it SHALL NOT start. A plain restart
-SHALL NOT raise the number.
+mark, when the mark is missing for a database that holds records, when the two recovery numbers
+differ, or when the operator reports a restore. The new number SHALL be higher than both. When
+the recovery number outside the database is missing, it SHALL NOT start. A plain restart SHALL
+NOT raise the number.
 
 #### Scenario: The database is restored to an earlier time
 - **WHEN** the service starts with a database from before a permit was redeemed
@@ -657,28 +778,45 @@ SHALL NOT raise the number.
 - **WHEN** the service starts again, was not frozen, and the database is as new as the mark or newer
 - **THEN** it does not freeze, and earlier permits keep their value
 
+#### Scenario: An older backup from before a recovery is restored
+- **WHEN** a database was restored and work went on, and then a backup from before that recovery is restored whose last change has a higher number than the mark
+- **THEN** the two recovery numbers differ, and the service freezes and raises the number
+
 ### Requirement: A freeze after a recovery lasts until everything is accounted for
 
 The service SHALL store such a freeze, and a restart SHALL NOT end it. While it lasts, the
 service SHALL launch nothing and accept no redemption. It SHALL refuse every permit with a
 lower recovery number at any time. The service SHALL compare its records with the machines'
-journals and the approval service, and SHALL hold every job that it cannot account for.
+journals, the approval service and the factory's worker record, and SHALL hold every job that
+it cannot account for.
 
-For a job that a claim or a journal shows and the database has lost, the service SHALL create
-a held attempt that is marked as reconstructed. Its number SHALL be higher than any number
-that a journal shows for that job, and it SHALL reserve capacity on each machine that a
-journal names. The service SHALL accept no choice of a worker copy that such a journal names
-until that attempt has closed and its capacity was released. The rules on held attempts then
-apply.
+A job needs a held attempt when a claim shows the job and the database has lost it, or when a
+journal or a sign-out shows an attempt or a step of an attempt that the database has lost. This
+SHALL also hold when the database still has the job. Each such job SHALL have exactly one held
+attempt:
 
-The comparison SHALL also cover the factory's worker record. The service SHALL add to the
-attempt each sign-out that the factory shows and the database has lost, so that its end is
-reported when the attempt closes.
+- An attempt of the job that is still open in the database SHALL be held and SHALL stand for the lost ones too.
+- Otherwise the service SHALL create one that is marked as reconstructed.
 
-A restored database can also have lost a stop. After a recovery, no job that has not ended
-SHALL get a further or first attempt until the person who may settle it confirms that it may
-continue. Only a completed comparison that the operator has confirmed SHALL end the freeze. A machine that
-has lost its journal SHALL be out of service until it has been checked.
+The number of a reconstructed attempt, and of every later attempt, SHALL be higher than any
+number that the comparison shows for that job. The held attempt SHALL reserve capacity on each
+machine and SHALL block each worker copy that the comparison shows for the job. The service
+SHALL refuse a blocked worker copy to every other attempt until the copy would be free under
+[the rule on the choice](#requirement-the-machine-side-chooses-the-worker). When the held
+attempt closes, the service SHALL report the end of each sign-out that the comparison shows. The
+rules on held attempts then apply.
+
+A comparison without a machine's journal SHALL be complete only while that machine is out of
+service. That machine SHALL be put back only after its journal was compared in the same way, or
+after it was checked because the journal is lost.
+
+A restored database can also have lost a stop, or the fact that a machine was out of service.
+After a recovery, no job that the restored database holds and that has not ended SHALL get a
+first or further attempt until the person who may settle it confirms that it may continue. The
+service SHALL show this person what the comparison found for the job and which journals are
+missing. The operator SHALL confirm for each machine whether it is in service. Only a completed
+comparison that the operator has confirmed SHALL end the freeze. A machine that has lost its
+journal SHALL be out of service until it has been checked.
 
 #### Scenario: The service restarts before the comparison is done
 - **WHEN** the service starts again during such a freeze
@@ -690,7 +828,7 @@ has lost its journal SHALL be out of service until it has been checked.
 
 #### Scenario: The database has lost a sign-out
 - **WHEN** the comparison shows a sign-out for an attempt whose record has none
-- **THEN** the sign-out is added to that attempt, and its end is reported to the factory once the attempt closes
+- **THEN** the attempt is held, no other attempt gets that worker copy, and the end of the sign-out is reported to the factory once the attempt closes
 
 #### Scenario: The database has lost a stop
 - **WHEN** a waiting job was stopped, the database is restored to a time before the stop and the comparison finds no difference
@@ -699,6 +837,22 @@ has lost its journal SHALL be out of service until it has been checked.
 #### Scenario: A machine has lost its journal
 - **WHEN** a machine reports that it has lost its journal
 - **THEN** it receives no job, no redemption and no input until it has been checked
+
+#### Scenario: The database has the job and has lost its attempt
+- **WHEN** the database is restored to a time after a job was accepted and before it was placed, and a machine's journal shows that the job runs there
+- **THEN** a held attempt with a higher number exists, it reserves capacity on that machine, a new approval is refused, and no other attempt starts while it is open
+
+#### Scenario: The database has lost a choice
+- **WHEN** the database is restored to a time after the permit and before the choice, the job runs, and a decision then closes the held attempt with nothing proven
+- **THEN** a choice of that worker copy for another attempt is refused until the machine proves the end of the work or has been checked and put back
+
+#### Scenario: A machine never answers the comparison
+- **WHEN** a machine is gone for good and its journal cannot be compared
+- **THEN** the freeze can end only after the operator has taken that machine out of service, and its attempts stay held
+
+#### Scenario: The database has lost that a machine was out of service
+- **WHEN** the database is restored to a time before a machine was taken out of service
+- **THEN** the freeze does not end before the operator has confirmed the state of that machine
 
 ### Requirement: A launcher only delivers
 
@@ -714,7 +868,7 @@ as an observation only.
 
 #### Scenario: A launcher stays silent
 - **WHEN** a launcher gives no answer after a possible delivery
-- **THEN** the service waits for the redemption or for the permit's expiry and sends nothing through another launcher
+- **THEN** the service waits for the redemption, the machine's proof or the permit's expiry, and no launcher gets the attempt again
 
 #### Scenario: A launcher reports another machine or a finished job
 - **WHEN** a launcher reports a machine that the service did not choose, or a completion that the machine has not reported
@@ -730,9 +884,11 @@ as an observation only.
 
 ### Requirement: Each contact tells a machine whether to go on
 
-At each contact from a machine with an open attempt, the service SHALL check current
-authority and whether the machine is in service. Its answer SHALL tell the machine to go on or to stop. The service SHALL send a new signed copy
-of the worker record only after the factory has confirmed the sign-out again.
+At each contact from a machine, the service SHALL check for each attempt that the machine
+reports or holds whether the attempt is open, current authority holds and the machine is in
+service. Its answer SHALL tell the machine to go on or to stop. It SHALL tell the machine to
+stop any work that has no open attempt here. The service SHALL send a new signed copy of the
+worker record only after the factory has confirmed the sign-out again.
 
 #### Scenario: The approval is withdrawn during the work
 - **WHEN** the approval, the lease, ring membership, the selection of the ring or consent ends while a job runs
@@ -741,6 +897,10 @@ of the worker record only after the factory has confirmed the sign-out again.
 #### Scenario: The factory does not confirm the sign-out again
 - **WHEN** the signed copy is about to end and the factory has not confirmed the sign-out again
 - **THEN** the service sends no new copy
+
+#### Scenario: A machine still works on a closed attempt
+- **WHEN** a decision has closed an attempt, and its machine makes contact and reports that the work still runs
+- **THEN** the answer tells the machine to stop, and the capacity stays reserved until the end is proven
 
 ### Requirement: A stop ends the job
 
@@ -772,7 +932,9 @@ rule](#requirement-capacity-is-freed-only-by-proof-or-by-the-operator) SHALL app
 Before the service verifies a result, it SHALL check the attempt number, the machine, the
 accepted choice and its binding, the source, the ring, the qualified profile, the tools, the scope,
 the digests of input and output, the required evidence and current authority, except that a
-stop request alone SHALL NOT make a result invalid. It SHALL record a late, repeated, conflicting or refused result and
+stop request alone SHALL NOT make a result invalid. The domain that is responsible for the
+result SHALL have checked it independently. While that answer is missing, the service SHALL NOT
+verify the result and SHALL hold the attempt. It SHALL record a late, repeated, conflicting or refused result and
 SHALL NOT use it. It SHALL keep the measured use with the attempt and mark what is missing.
 
 #### Scenario: A closed attempt reports a result
@@ -791,12 +953,26 @@ SHALL NOT use it. It SHALL keep the measured use with the attempt and mark what 
 - **WHEN** a result lacks required evidence or a digest does not match
 - **THEN** the service does not verify it, and the attempt is held
 
+#### Scenario: The responsible domain has not checked the result
+- **WHEN** a complete result has arrived, the work has ended and the responsible domain has not answered
+- **THEN** the capacity is released once, the attempt is held, and the result is verified only after the domain has confirmed it
+
+#### Scenario: The responsible domain rejects the result
+- **WHEN** the responsible domain answers that the result is not right
+- **THEN** the service refuses and records the result, and the attempt is held
+
+#### Scenario: The measured use is incomplete
+- **WHEN** a result arrives with some of the measured use missing
+- **THEN** the attempt keeps what was measured and marks what is missing
+
 ### Requirement: Verified, recorded and approved stay apart
 
 The service SHALL keep three separate facts about a result: that it verified the outcome,
 that the approval service recorded it, and that the owning domain approved its use. It SHALL
 NOT present one as another. When an attempt closes after a sign-out was requested, the
-service SHALL report the end to the factory until the factory confirms it.
+service SHALL report the end to the factory until the factory confirms it. This version brings
+back nothing that a worker copy learned. The service SHALL record that a machine sent such a
+proposal, SHALL keep none of its content and SHALL name none in the report.
 
 #### Scenario: The approval service has not confirmed
 - **WHEN** the service has verified an outcome and the approval service has not confirmed it
@@ -806,13 +982,21 @@ service SHALL report the end to the factory until the factory confirms it.
 - **WHEN** an attempt has closed and the factory has not confirmed the report
 - **THEN** the service repeats the same report and the worker copy is signed in once
 
+#### Scenario: The owning domain has not approved the use
+- **WHEN** an outcome is verified and recorded, and the owning domain has not approved its use
+- **THEN** the status shows the three facts one by one, with the approval of the use as missing
+
+#### Scenario: A worker copy returns something that it learned
+- **WHEN** a machine sends a proposal of a worker copy with a result
+- **THEN** the service records that it came, keeps none of its content, and the report to the factory names none
+
 ### Requirement: An operator can look and freeze
 
 An operator SHALL be able to see which machines are eligible and why not, which worker copies
 each machine reports, which choices were refused and why, which launcher serves which kind of
 host and which attempts are open. An operator SHALL be able to freeze
-new launches, to report a restored database and to take a machine out of service or put it
-back. During a freeze no permit SHALL be redeemed for the first time. A freeze SHALL NOT
+new launches, to report a restored database, to confirm a completed comparison, to allow a
+returned job on a machine again and to take a machine out of service or put it back. During a freeze no permit SHALL be redeemed for the first time. A freeze SHALL NOT
 block results, stop requests or health reports. No operator operation SHALL approve a job or issue a permit.
 
 #### Scenario: A freeze during live work
