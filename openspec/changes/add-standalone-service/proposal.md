@@ -67,8 +67,8 @@ not change them.
   list has no service cases yet. Until it has, this service is a development version. The
   first numbered release of the ring rules has to be cut before the service merges, or from
   the commit before it.
-- **One exception to a ratified rule needs the owner.** The tests use omniGate's own stand-ins
-  until openXfactory publishes the shared ones.
+- **One exception to a ratified rule.** The owner allows omniGate's own stand-ins until
+  openXfactory publishes the shared ones, for development versions only.
 - **Three draft texts must be ratified before any real use.** If their final text differs from the
   revisions above, the service follows the final text. The [design](design.md) says how.
 - **The roadmap changes in one place.** It says that four more rules must be written before

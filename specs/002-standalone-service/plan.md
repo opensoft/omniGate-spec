@@ -2,8 +2,8 @@
 
 Status: draft
 
-Use Python 3.12 on Linux, as the ring rules do, and PostgreSQL for the records. The owner
-may choose SQLite instead when ratifying the change. Only the database part then differs.
+Use Python 3.12 on Linux, as the ring rules do, and PostgreSQL for the
+records, as the owner decided.
 
 | Part | Place in omniGate-code |
 | --- | --- |
