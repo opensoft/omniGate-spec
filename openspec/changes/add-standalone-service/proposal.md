@@ -24,8 +24,8 @@ The ratified ring rules and testing rules apply too. The [design](design.md#cont
 five texts.
 
 This change states how the service meets those rules and changes none of them. In eight places
-it differs from the three drafts. Seven follow from the owner's wish that the machine chooses the
-worker. The eighth keeps one machine's lost records from stopping all others. The [design](design.md#9-let-the-machine-side-choose-the-worker) lists them. It decides
+it differs from the three drafts. Seven follow from the owner's wishes about workers and their
+copies. The eighth keeps one machine's lost records from stopping all others. The [design](design.md#9-let-the-machine-side-choose-the-worker) lists them. It decides
 what only omniGate has to decide: which part of them the first service covers, how the
 service is built and how it keeps its records.
 

@@ -187,11 +187,14 @@ the finished comparison. Some losses need more than a comparison.
   that job. Only a decision closes this held attempt, because proof from one machine says nothing
   about another. Each listed attempt keeps its place until its own machine proves the end or the
   operator takes that machine out of service. Its worker copy also waits for the factory.
-- **A job that is sent again during the freeze** is not accepted. Otherwise it would look like a
-  new job, and the comparison could miss that it ran before.
+- **A job that is sent again during the freeze** creates no job. Otherwise it would look like a
+  new one, and the comparison could miss that it ran before. The caller learns that the effect is
+  unknown.
+- **Work that lost a step** is stopped, even when it was going well. Its result could no longer be
+  checked, so its approver decides.
 - **A lost choice or sign-out** of an attempt that the database still has is handled the same way.
-- **A lost stop** leaves no trace anywhere, so each unfinished job waits until its approver
-  confirms it. The approver sees what the comparison found.
+- **A lost stop or decision** leaves no trace anywhere, so each unfinished job waits until its
+  approver confirms it. Until then it gets no new attempt and no verified result. The approver sees what the comparison found.
 - **A lost note that a machine was out of service** leaves no trace either, so the operator
   confirms the state of each machine.
 - **A journal that cannot be read** does not block the end of the freeze once its machine is out
@@ -324,7 +327,8 @@ of factory:
 | A database from before a stop | The stopped job does not start until its approver confirms it |
 | A database that has the job and lost its attempt, or has the attempt and lost its choice | One held attempt. No second start, and the worker copy stays blocked. |
 | A database with attempt 1 of a job while attempt 2 runs on another machine | Proof from the first machine closes nothing. No second start. |
-| A job sent again during a freeze after a recovery | Not accepted. The comparison finds it by its claim. |
+| A job sent again during a freeze after a recovery | No job is created, and the answer is that the effect is unknown. The comparison finds the job by its claim. |
+| A result that arrives during that freeze, or after a lost decision | Recorded, and not verified before the approver confirms the job |
 | A stopped job whose machine proves the end without a result | The attempt closes with no decision |
 | Several lost jobs that used one place and one worker copy | The comparison can be completed. Only work without a proven end keeps its place. |
 | A backup from before an earlier recovery whose last number is above the mark | Frozen again |

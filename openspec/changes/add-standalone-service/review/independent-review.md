@@ -137,12 +137,19 @@ and found no blocking point, 6 important ones and 8 minor ones. All were accepte
 
 | Point | What was wrong | What changed |
 | --- | --- | --- |
-| X1 | A machine that waited for the sign-out was told both to ask again and to stop. | It asks again while only the sign-out or the end of a freeze is missing. |
+| X1 | A machine that waited for the sign-out was told both to ask again and to stop. | It asks again while only the sign-out or the end of an operator's freeze is missing. |
 | X2 | A stopped job without a result could stay held. | It closes. |
 | X3 | After a restore, a worker copy could look free while its sign-out was still open. | It stays blocked until the factory shows none. |
 | X4 | Nothing said what happens to a result of an attempt that lists lost ones. | It is recorded and shown to the person who decides. |
-| X5 | A lost job that was sent again during the freeze could escape the comparison and run twice. | Nothing is accepted during such a freeze. |
+| X5 | A lost job that was sent again during the freeze could escape the comparison and run twice. | No job is created during such a freeze. |
 | X6 | The eighth difference named only half of the draft rule. | Both texts are quoted. |
+
+The reviewer last checked only the changes in
+[`990524a`](https://github.com/opensoft/omniGate-spec/commit/990524a5ae8f667a5e20c455d7301086693623ff).
+It found no blocking point and no way to a second start. Three important points and six minor
+ones were left, all about restored databases or this record. All were accepted: a caller now
+learns during the freeze that the effect is unknown, each lost step of the service counts as lost,
+and no result is verified before the comparison is confirmed.
 
 ## Choices by the author that go beyond the source rules
 
@@ -154,6 +161,8 @@ and found no blocking point, 6 important ones and 8 minor ones. All were accepte
 - **A stopped job never runs again,** even with a new approval. It has to be approved as a new job.
 - **After a recovery, each unfinished job waits for its approver.** The source rules ask only
   that jobs which cannot be accounted for are held. A lost stop cannot be seen, so all wait.
+- **After a recovery, work that lost a step is stopped** and its approver decides, even when it was
+  going well.
 - **A worker copy stays taken after a decision** until its work is proven to have ended or its
   machine was checked. The source rules let the factory sign the worker in earlier.
 
