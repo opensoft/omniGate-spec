@@ -2,7 +2,7 @@
 
 - [ ] 1.1 Brett Heap reviews this change and answers the [open questions](design.md#open-questions). Verify that a record under `review/` names the exact revision and each answer.
 - [x] 1.2 Have an independent reviewer compare every requirement here with the source rules. The [record](review/independent-review.md) lists each finding and what was done.
-- [ ] 1.3 Repeat that comparison on the corrected text. Verify that no requirement allows what a source rule refuses.
+- [x] 1.3 Repeat that comparison on the corrected text and correct it again. The same [record](review/independent-review.md) lists the result.
 
 ## 2. Build
 

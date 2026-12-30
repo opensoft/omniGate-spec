@@ -22,7 +22,7 @@ may choose SQLite instead when ratifying the change. Only the database part then
 
 1. **Try the ring rules as they are,** with the pass conditions in [decision 7](../../openspec/changes/add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
    Record the result before any other step.
-2. **Records first.** Build the database steps and test them alone: one job for each approval,
+2. **Records first.** Build the database steps and test them alone: one job for each job ID,
    one open attempt, one receipt, one redemption, the race for the last place, and the
    recovery number with its mark.
 3. **Then the path of one job,** with the stand-ins.

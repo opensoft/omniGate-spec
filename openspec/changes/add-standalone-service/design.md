@@ -69,8 +69,8 @@ is `omnigate`, which the ring rules left free. It uses Python 3.12, as the ring 
 | --- | --- | --- |
 | Caller | The factory's clients | `capabilities`, `submit`, `status`, `cancel`, `evidence` |
 | Host | The machine side | Ask for the next launch, redeem a permit, report a start, report a result, report health |
-| Operator | The person who runs this copy | `workers`, `bindings`, `freeze`, `outstanding`, and taking a lost machine out of service |
-| Decision | Whoever approved the job, or a named deputy. The Foundry owner for a job that only agents approved. | Settle a held attempt, with a reason |
+| Operator | The person who runs this copy | `workers`, `bindings`, `freeze`, `outstanding`, reporting a restored database, and taking a machine out of service or putting it back |
+| Decision | Whoever approved the job, or a named deputy. The Foundry owner for a job that only agents approved, and for a missing isolation level. | Settle a held attempt or decide a level, with a reason |
 
 All four use HTTP with JSON. Each has its own check of who is calling. A caller never sees
 a machine, worker or launcher name.
@@ -80,11 +80,11 @@ that a stand-in and the real part can be exchanged by settings alone.
 
 | omniGate asks | For what |
 | --- | --- |
-| Approval service | The single claim on a job, whether the approval is current, and a place to record the outcome |
+| Approval service | The job's ID, the single claim on it, whether the approval is current and what digest it covers, who approved, whether that was a person or an agent, who the named deputy is, and a place to record the outcome |
 | Factory's worker record | Which workers are qualified and approved for a command, signing a worker out to a machine, confirming that again, and signing it in |
 | Enrollment service | The binding of workers to machines, whether a lease is current, and whether a host proof is genuine |
 | Evidence records | Escape test results, the signed setup of a machine and its ring qualification |
-| Ring records | Membership, the rings a machine has selected, the device plan, consent and device limits |
+| Ring records | Membership, the rings a machine has selected, the device plan, consent, device limits, and the sources, kinds of work and data that a ring permits |
 | Launcher | `describe`, `launch`, `observe`, `cancel`, `list_owned` |
 | Clock | The time. A test controls it. |
 
@@ -142,16 +142,29 @@ Four rules keep a second start impossible.
 - **One step for placement.** Creating the attempt and reserving the capacity is one
   database transaction. Of two jobs that compete for the last place, one fails.
 - **The database refuses what must not exist.** A second open attempt for a job, a second
-  receipt for one operation ID, a second job for one approval and a second redemption of a
+  receipt for one operation ID, a second job with one job ID and a second redemption of a
   permit are each refused by the database itself, not only by the program.
 - **Repeat outgoing calls from a list.** A sign-out, an end report or an outcome is stored
   with the change that causes it and sent until the other side confirms it.
 
 The **recovery number** is kept outside the database, as the working rules require. Beside it
-the service keeps a **mark** that names its newest record. The order is always the same:
-store the change, move the mark, send the answer. A database that is older than the mark must
-have been restored, so the service freezes. A crash between the first two steps leaves the
-database newer than the mark, which is harmless because no answer was sent.
+the service keeps a **mark** with the number of its last change. The order is always the same:
+store the change, move the mark, then send the answer or make the outgoing call. A database
+that is older than the mark must have been restored, so the service freezes. A crash between
+the first two steps leaves the database newer than the mark. That is harmless, because nothing
+outside has seen the change.
+
+This works only when the numbers follow the order in which changes become final. An ordinary
+database counter does not promise that. Each change therefore takes one shared lock before it
+gets its number and keeps it until the change is final. That allows one change at a time,
+which is enough for a service that places jobs.
+
+The mark cannot help when it is restored together with the database, for example from a copy
+of the whole machine. It is therefore kept apart from the database's backups, and the operator
+reports every restore. The restore instructions have to say so first.
+
+The freeze is stored as well. A restart does not end it. The operator ends it by confirming
+the finished comparison.
 
 A restored database can forget that a permit was used. A permit from before a recovery
 therefore never closes its attempt by expiring. The attempt is held until the machine's
@@ -237,6 +250,8 @@ of factory:
 | The same request sent twice | One job. The second answer equals the first. |
 | The same operation ID with changed content | A conflict and no second job |
 | One approved job under two operation IDs | One job and one start |
+| A new approval while an attempt is held, then after a decision | Refused, then one further attempt on the same job |
+| A job stopped at each point before its start, with its approval still current | No start and no further attempt |
 | Two jobs for the last place | One start |
 | An unqualified, unapproved, stale or double-claimed worker | No reservation |
 | The factory refuses, stays silent, or the job is cancelled meanwhile | No permit. The reservation is released once, and only after a refusal or the cancellation. |
@@ -244,14 +259,15 @@ of factory:
 | A permit that is reused, expired or shown by another machine | Refused each time and recorded. No further start. |
 | The answer to a redemption is lost | The same answer again until the permit expires. One start at most. |
 | A restart at each step of a job | The job continues. One start at most. |
-| A database from before a redemption | Frozen. The old permit is refused, its expiry frees nothing and the job is held. |
+| A database from before a redemption, then a restart | Frozen both times. The old permit is refused, its expiry frees nothing and the job is held. |
 | A launcher delivers twice, or stays silent | One start at most, and no resend to another launcher |
 | A machine cut off after its redemption | The attempt is held and its capacity stays reserved. The alert repeats. |
+| A private job offered to a community ring | Refused before anything is reserved |
 | A held attempt is settled by the operator, then by the approver | Refused, then closed. No further attempt without a new approval. |
 | The approval is withdrawn during the work | The next contact says stop. No further input. |
 | A stop meets a finished job | One outcome. Capacity is released once. |
 | A result from a closed attempt, or after ring membership ended | Recorded and not used |
-| A freeze during live work | No new launch. Results, stops and health reports still arrive. |
+| A freeze during live work | No new launch and no first redemption. Results, stops and health reports still arrive. |
 | A caller without access asks about a job | A refusal that does not say whether the job exists |
 | Each wrong mode, identity, key, database or limit in the settings | The service does not start and names the setting |
 

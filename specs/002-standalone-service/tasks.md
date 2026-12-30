@@ -3,20 +3,20 @@
 Status: draft
 
 - [ ] T001 Try the ring rules from the service's records, against the pass conditions in the design. Record the result.
-- [ ] T002 Add the records and the database steps. Test one job for each approval, one open attempt, one receipt, one redemption and the race for the last place.
-- [ ] T003 Add the recovery number and its mark. Test a plain restart, a restored database, a missing mark and a machine without its journal.
+- [ ] T002 Add the records and the database steps. Test one job for each job ID, one open attempt, one receipt, one redemption and the race for the last place.
+- [ ] T003 Add the recovery number and its mark. Test a plain restart, a restored database, two changes at once, a missing mark, a missing number, a reported restore, a restart during a freeze and a machine without its journal.
 - [ ] T004 Add the provisional formats, each taken from the source rules at the recorded revisions. Test that the permit has every listed field.
 - [ ] T005 Add the interfaces to the other parts, with a stand-in for each, two launchers, the counting observer and the test clock.
 - [ ] T006 Add the start checks: the mode, the identity of each part, a supplied key, a foreign database and a setting that would allow more.
-- [ ] T007 Add admission: the approval, the claim, the ring, the isolation level and the refusal of every kind of job that this version does not run.
+- [ ] T007 Add admission: the approval, a new approval for an existing job, the claim, the ring, the isolation level and the refusal of every kind of job that this version does not run.
 - [ ] T008 Add eligibility and placement. Test each missing, old or conflicting piece of evidence.
 - [ ] T009 Add the sign-out and sign-in. Test a refusal, silence, a cancellation meanwhile and a lost report.
 - [ ] T010 Add the launch, the redemption and the answer to each contact. Test each check on its own, each wrong use of a permit and a repeat before and after expiry.
-- [ ] T011 Add results, stops and the three separate facts about a result. Test late, repeated and incomplete results and a stop that meets a result.
+- [ ] T011 Add results, stops and the three separate facts about a result. Test late, repeated and incomplete results, a stop at each point of a job and a stop that meets a result.
 - [ ] T012 Add held attempts and the operator operations. Test each person who may and may not decide, the alert, a lost machine, a freeze and a further attempt.
 - [ ] T013 Stop and start the service at each step of a job and verify one start at most.
 - [ ] T014 Run all tests with made-up settings for three kinds of factory.
 - [ ] T015 Add a deliberately broken version for each group of tests and verify that the named test fails.
-- [ ] T016 List every scenario of the change with its test. Verify that none is missing.
+- [ ] T016 List every requirement and scenario of the change with its test. Verify that none is missing.
 - [ ] T017 Pass the check on GitHub, with no key and no connection outside the test environment.
 - [ ] T018 Move the recorded versions in omniGate after both pull requests have merged.
