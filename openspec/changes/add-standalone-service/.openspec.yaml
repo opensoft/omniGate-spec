@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-29
+origin:
+  kind: ad_hoc
+  id: omniGate:adhoc:2026-12-29-add-standalone-service
+  reason: >-
+    Brett Heap asked for a proposal of the omniGate service, so that it can be
+    built and then tested with CI jobs, as the omniGate roadmap describes.
+  proposed_by: Claude at Brett Heap's request
+  proposed_on: '2026-12-29'
