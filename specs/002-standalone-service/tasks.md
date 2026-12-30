@@ -85,7 +85,7 @@ Python 3.12 environment of `requirements-service.lock`.
 
 These steps are in other repositories, so they have no files in omniGate-code.
 
-- Name the commit from which the first numbered release of the ring rules is cut, before the service merges.
+- Done: the commit from which the first numbered release of the ring rules is cut has a [name](../../openspec/changes/add-standalone-service/review/ratification.md#later-decision-the-commit-for-the-first-ring-rules-release).
 - Merge both pull requests. Then move both recorded versions in omniGate in one pull request.
 - Steps 3.3 to 3.5 of the [change](../../openspec/changes/add-standalone-service/tasks.md) follow.
 

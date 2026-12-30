@@ -76,3 +76,22 @@ decision.
 The decision covers this change and building feature 002 in omniGate-code. It does not cover
 merging a pull request, moving the recorded versions in omniGate, a numbered release, a change to
 the three draft texts, any mode other than the standalone test, or real work.
+
+## Later decision: the commit for the first ring rules release
+
+On December 30, 2026 Brett Heap decided this in the working session, by choosing a step that Claude
+had proposed:
+
+> Name the commit for the first ring rules release: 8923753, newest main without the service
+
+The first numbered release of the ring rules is cut from this commit of omniGate-code:
+[`89237537c686b5ab857d8b52e12dbf447c3d4a60`](https://github.com/opensoft/omniGate-code/commit/89237537c686b5ab857d8b52e12dbf447c3d4a60).
+
+It was the newest commit on `main`, and the service had not merged. It holds the ring rules with the
+fix for incomplete ring requests. Checked on the same day:
+
+- Both checks of this commit passed on GitHub.
+- Installed alone, it has one command, `omnigate-rings`, and no package but the ring rules.
+- It cannot start as a service. There is no command `omnigate` and no module `omnigate.service`.
+
+The decision names the commit only. It makes no release and no tag.
