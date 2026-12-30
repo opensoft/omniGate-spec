@@ -27,6 +27,7 @@ It starts only after the owner has ratified that change.
 9. Every scenario of the change has a test that can fail, including the ones for sign-outs, held attempts, stops and operators.
 10. Each deliberately broken version fails the test that it names.
 11. The tests pass on GitHub with no key and no connection outside the test environment.
+12. A machine's choice of worker is checked before any input is released. A refused choice, a silent factory and a returned permit each give no release of input and no start.
 
 ## Not included
 

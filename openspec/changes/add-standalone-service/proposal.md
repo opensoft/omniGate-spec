@@ -4,7 +4,8 @@ Status: draft
 
 ## Why
 
-**omniGate** decides which worker and machine run an approved job. Today omniGate-code holds
+**omniGate** decides which machine runs an approved job. The program on that machine then
+chooses the worker, and omniGate checks that choice. Today omniGate-code holds
 only the ring rules, which check made-up examples and start nothing. The
 [roadmap](https://github.com/opensoft/omniGate/blob/main/ROADMAP.md) asks next for a real
 service that works with stand-ins around it. A **stand-in** is a small fake that uses the
@@ -22,15 +23,18 @@ are not ratified yet:
 The ratified ring rules and testing rules apply too. The [design](design.md#context) lists all
 five texts.
 
-This change states how the service meets those rules and changes none of them. It decides
+This change states how the service meets those rules and changes none of them. In four places
+it differs from two of the drafts, because the owner asked that the machine chooses the
+worker. The [design](design.md#9-let-the-machine-side-choose-the-worker) lists them. It decides
 what only omniGate has to decide: which part of them the first service covers, how the
 service is built and how it keeps its records.
 
 ## What Changes
 
 - **Add a service to omniGate-code** that takes a job from request to recorded result. It
-  admits the job, picks a worker and a machine, reserves capacity, issues one permit, lets
-  the machine redeem it and checks the result.
+  admits the job, picks a machine, reserves capacity and issues one permit. The machine
+  chooses a worker for the job. The service checks that choice, lets the machine redeem the
+  permit and checks the result.
 - **Start it in one mode only, the standalone test.** Every part around omniGate is a
   stand-in. The service refuses to start for a combination test or for real work, so this
   version cannot start real work.
@@ -69,6 +73,9 @@ not change them.
   the commit before it.
 - **One exception to a ratified rule.** The owner allows omniGate's own stand-ins until
   openXfactory publishes the shared ones, for development versions only.
+- **Four differences from two draft texts.** The drafts let omniGate choose the worker and
+  allow one active copy of a worker. This version lets the machine choose among several
+  copies. The drafts have to change in their own repositories before any real use.
 - **Three draft texts must be ratified before any real use.** If their final text differs from the
   revisions above, the service follows the final text. The [design](design.md) says how.
 - **The roadmap changes in one place.** It says that four more rules must be written before
