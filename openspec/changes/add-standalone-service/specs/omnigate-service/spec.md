@@ -46,7 +46,7 @@ words of each draft.
 5. An unfit worker is refused after capacity was reserved, and not before.
 6. A stop closes an attempt whose permit was issued, as long as the factory has not answered.
 7. The report of an ended attempt names no proposals that a worker returned.
-8. When only one machine has lost its records, the earlier permits of that machine are refused. The recovery number, which counts for all machines, does not rise.
+8. When only one machine has lost its records, that machine leaves service and its earlier permits are refused. The service does not freeze, and the recovery number, which counts for all machines, does not rise.
 
 The owner has also allowed omniGate's own stand-ins in development versions, until openXfactory
 publishes the shared ones. A numbered release SHALL NOT rely on them.
@@ -267,7 +267,8 @@ The service SHALL place a job only on a machine where all of these are current a
 
 A machine's report of its worker copies SHALL count as a hint only. Copies are left for a job
 when more of them are [free](#requirement-the-machine-side-chooses-the-worker) than there are
-open attempts on that machine without an accepted choice. The check of the choice SHALL
+open attempts on that machine that still have to choose. A held attempt does not choose any more.
+The check of the choice SHALL
 decide whether a worker may do the job. In this version the stand-ins SHALL supply this
 evidence ready-made. Missing, old or conflicting evidence SHALL exclude the machine, and an
 operator SHALL be able to see why.
@@ -500,7 +501,7 @@ A machine that has no fitting worker copy SHALL be able to return the permit wit
 that the work never started. The service SHALL then close the attempt as never started and
 release its reservation once. When a sign-out was requested, it SHALL report the end to the
 factory until the factory confirms it. The service SHALL refuse a return after it has released
-input. The machine MAY then still prove that it received no input and began no work.
+input. The machine MAY then still prove that the work never started.
 
 A further attempt MAY follow under [the rule on further
 attempts](#requirement-a-further-attempt-needs-proof-or-a-new-approval). The service SHALL NOT
@@ -577,9 +578,11 @@ service SHALL give the same answer, with the same choice. It SHALL refuse the sa
 value with another choice and SHALL record it.
 
 The service SHALL release input, also to a repeat, only while the attempt is open, the machine
-is in service and every check of a redemption still holds. Otherwise it SHALL release nothing
-and SHALL tell the machine to stop. An operator's freeze SHALL NOT stop a repeat, because the
-start was allowed before it. A freeze after a recovery SHALL stop it.
+is in service and every check of a redemption still holds. When only the factory's sign-out or
+the end of an operator's freeze is still missing, it SHALL release nothing and SHALL tell the
+machine to ask again. When anything else is missing, it SHALL release nothing and SHALL tell the
+machine to stop. An operator's freeze SHALL NOT stop a repeat, because the start was allowed
+before it. A freeze after a recovery SHALL stop it.
 
 #### Scenario: A permit is used wrongly
 - **WHEN** a permit is shown with a new one-time value after its redemption, after its expiry or by another machine
@@ -613,6 +616,10 @@ start was allowed before it. A freeze after a recovery SHALL stop it.
 - **WHEN** a permit was redeemed, the answer was lost, the operator freezes launches, and the machine repeats the redemption in time
 - **THEN** it gets the same answer, because this is not a first redemption
 
+#### Scenario: A waiting machine meets an operator's freeze
+- **WHEN** a choice was accepted, the operator freezes launches before the first redemption, and the machine asks again
+- **THEN** no input is released and the machine is told to ask again, until the freeze ends or the permit expires
+
 ### Requirement: Few things close an attempt
 
 Only these SHALL close an attempt:
@@ -625,8 +632,8 @@ Only these SHALL close an attempt:
 - a recorded decision under [the rule on held attempts](#requirement-only-the-right-person-settles-a-held-attempt)
 
 When a stop was requested, the proof that the work ended SHALL close the attempt even if its
-result is refused. Only while the answer of the responsible domain is missing SHALL the attempt
-stay held. In every other case an attempt whose work has ended or cannot be reached
+result is refused or missing. Only while a complete result, which the service has not refused,
+waits for the answer of the responsible domain SHALL the attempt stay held. In every other case an attempt whose work has ended or cannot be reached
 SHALL be held. An attempt whose permit was redeemed SHALL also be held when its start deadline
 passes with no report of a start, or its run deadline with no proven end. An attempt that lists
 lost ones SHALL close only as [the rule after a
@@ -653,8 +660,12 @@ recovery](#requirement-a-freeze-after-a-recovery-lasts-until-everything-is-accou
 - **THEN** this is no proof, the attempt stays open, and no further attempt starts
 
 #### Scenario: The machine received the input and refused it
-- **WHEN** a machine received the input, began no work because a digest differs, and proves that it has closed the attempt
+- **WHEN** a machine received the input, began no work because a digest differs, proves that it has closed the attempt, and no stop was requested
 - **THEN** its capacity is released once as for work that ended, the attempt is held, and a further attempt needs a decision and a new approval
+
+#### Scenario: A stopped job has no result
+- **WHEN** a stop was requested and the machine proves that it ended the work, without a result
+- **THEN** the attempt closes, its capacity is released once, and nobody has to decide
 
 ### Requirement: An unused permit proves nothing after a recovery
 
@@ -817,8 +828,8 @@ NOT raise the number.
 ### Requirement: A freeze after a recovery lasts until everything is accounted for
 
 The service SHALL store such a freeze, and a restart SHALL NOT end it. While it lasts, the
-service SHALL launch nothing and accept no redemption. It SHALL refuse every permit with a
-lower recovery number at any time. The service SHALL compare its records with the machines'
+service SHALL launch nothing and accept no submission, choice or redemption. It SHALL refuse
+every permit with a lower recovery number at any time. The service SHALL compare its records with the machines'
 journals, the approval service and the factory's worker record, and SHALL hold every job that
 it cannot account for.
 
@@ -834,19 +845,23 @@ The held attempt SHALL list each lost attempt, and each attempt that lost a step
 number, its machine and its worker copy. These rules SHALL apply to it:
 
 - It closes only by [a recorded decision](#requirement-only-the-right-person-settles-a-held-attempt). No proof, result, expiry or stop closes it, and a further attempt needs a new approval.
-- Each listed attempt keeps its place on its machine and blocks its worker copy, until that machine proves for that number that the work ended or never started, or until that machine has been checked and put back after the restore.
-- A listed attempt whose end its journal already proves keeps no place and blocks nothing.
+- Each listed attempt keeps its place on its machine until [the capacity rule](#requirement-capacity-is-freed-only-by-proof-or-by-the-operator) releases it. Only proof from that machine for that number counts.
+- Each listed attempt blocks its worker copy until two things hold: its machine has given that proof or has been checked and put back after the restore, and the factory shows no open sign-out for it.
+- A proof that the journal already holds at the comparison counts in the same way.
+- A result of the held attempt or of a listed one is recorded, is not verified and is shown to the person who decides. The machine is told to stop work that still runs for them.
 - The places of listed attempts may exceed a limit, and several listed attempts may block one worker copy. While a limit is exceeded, nothing else is placed there.
 - When the held attempt closes, the service reports the end of each listed attempt to the factory until the factory confirms it, also when the factory shows no open sign-out.
 
-The service SHALL refuse a blocked worker copy to every other attempt.
+The service SHALL refuse a blocked worker copy to every other attempt. A step counts as lost
+only when the service had confirmed it to the machine or to the factory before the restore. A
+report that the machine still has to deliver is not lost and is handled as usual.
 
 A comparison without a machine's journal SHALL be complete only while that machine is out of
 service. That machine SHALL be put back only after its journal was compared in the same way, or
 after it was checked because the journal is lost.
 
 A restored database can also have lost a stop, or the fact that a machine was out of service.
-After a recovery, no job that the restored database holds and that has not ended SHALL get a
+After a recovery, no job that the database holds when the freeze ends and that has not ended SHALL get a
 first or further attempt until the person who may settle it confirms that it may continue. The
 service SHALL show this person what the comparison found for the job and which journals are
 missing. The operator SHALL confirm for each machine whether it is in service. Only a completed
@@ -896,11 +911,23 @@ permit that it issued to that machine before.
 
 #### Scenario: Several lost jobs used one worker copy
 - **WHEN** the comparison shows five lost jobs that ran one after another on one machine with the same worker copy, and its journal proves the end of the first four
-- **THEN** each job has a held attempt, only the fifth keeps its place and blocks the worker copy, and the operator can confirm the comparison
+- **THEN** each job has a held attempt, only the fifth keeps its place, and the operator can confirm the comparison
 
 #### Scenario: The factory has no open sign-out
 - **WHEN** a decision closes a held attempt whose listed attempt was signed in before the restore
-- **THEN** the service reports the end again, the factory confirms it without any change, and the worker copy becomes free
+- **THEN** the service reports the end again, and the factory confirms it without any change
+
+#### Scenario: A result arrives for an attempt that lost a step
+- **WHEN** the restored database has lost the accepted choice of an attempt, and its machine reports a complete result
+- **THEN** the result is recorded and not verified, and the person who decides sees it
+
+#### Scenario: The end is proven and the sign-out is still open
+- **WHEN** a journal proves the end of a lost attempt, and the factory still shows its worker copy as signed out
+- **THEN** the place is free, the worker copy stays blocked, and it becomes free once a decision has closed the held attempt and the factory has confirmed the end
+
+#### Scenario: A job is sent again during the freeze
+- **WHEN** a caller sends a job during such a freeze, whether or not the database has lost it
+- **THEN** the service accepts nothing, answers that the request had no effect and may be sent again, and the comparison still finds a lost job by its claim
 
 ### Requirement: A launcher only delivers
 
@@ -935,7 +962,9 @@ as an observation only.
 At each contact from a machine, the service SHALL check for each attempt that the machine
 reports or holds whether the attempt is open, current authority holds and the machine is in
 service. Its answer SHALL tell the machine to go on or to stop. It SHALL tell the machine to
-stop any work that has no open attempt here. The service SHALL send a new signed copy of the
+stop any work that has no open attempt here, and work of [an attempt that is listed after a
+recovery](#requirement-a-freeze-after-a-recovery-lasts-until-everything-is-accounted-for). The
+service SHALL send a new signed copy of the
 worker record only after the factory has confirmed the sign-out again.
 
 #### Scenario: The approval is withdrawn during the work
@@ -983,7 +1012,7 @@ the digests of input and output, the required evidence and current authority, ex
 stop request alone SHALL NOT make a result invalid. The domain that is responsible for the
 result SHALL have checked it independently. While that answer is missing, the service SHALL NOT
 verify the result and SHALL hold the attempt. Current authority SHALL hold when the service
-verifies the result, also when the domain answered late. It SHALL record a late, repeated, conflicting or refused result and
+verifies the result, also when the domain answered late, with the same exception for a stop. It SHALL record a late, repeated, conflicting or refused result and
 SHALL NOT use it. It SHALL keep the measured use with the attempt and mark what is missing.
 
 #### Scenario: A closed attempt reports a result

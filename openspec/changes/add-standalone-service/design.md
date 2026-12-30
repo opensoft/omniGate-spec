@@ -185,8 +185,10 @@ the finished comparison. Some losses need more than a comparison.
 
 - **A lost attempt** is listed under one held attempt of its job, also when the database still has
   that job. Only a decision closes this held attempt, because proof from one machine says nothing
-  about another. Each listed attempt keeps its place and its worker copy until its own machine
-  proves the end.
+  about another. Each listed attempt keeps its place until its own machine proves the end or the
+  operator takes that machine out of service. Its worker copy also waits for the factory.
+- **A job that is sent again during the freeze** is not accepted. Otherwise it would look like a
+  new job, and the comparison could miss that it ran before.
 - **A lost choice or sign-out** of an attempt that the database still has is handled the same way.
 - **A lost stop** leaves no trace anywhere, so each unfinished job waits until its approver
   confirms it. The approver sees what the comparison found.
@@ -322,6 +324,8 @@ of factory:
 | A database from before a stop | The stopped job does not start until its approver confirms it |
 | A database that has the job and lost its attempt, or has the attempt and lost its choice | One held attempt. No second start, and the worker copy stays blocked. |
 | A database with attempt 1 of a job while attempt 2 runs on another machine | Proof from the first machine closes nothing. No second start. |
+| A job sent again during a freeze after a recovery | Not accepted. The comparison finds it by its claim. |
+| A stopped job whose machine proves the end without a result | The attempt closes with no decision |
 | Several lost jobs that used one place and one worker copy | The comparison can be completed. Only work without a proven end keeps its place. |
 | A backup from before an earlier recovery whose last number is above the mark | Frozen again |
 | A machine without its journal, or one whose out-of-service note is lost | The freeze ends only after the operator has settled that machine |
@@ -425,7 +429,7 @@ ratified text. No draft is edited here.
 | 5 | For a worker without current evidence, "omniGate excludes the worker before reserving capacity or releasing inputs" | Worker rules, "A worker claims an unverified skill" | The machine's report is checked before the reservation, and the chosen worker after it. No input is released to an unfit worker. |
 | 6 | An attempt stays open until, among others, "a cancellation before any permit was issued" closes it | Shared rules, "One open attempt per job" | The permit now comes before the sign-out. A stop closes the attempt as never started also after the permit, as long as the factory has not answered. No input was released. |
 | 7 | The end report carries "references to any proposals that the worker returned", and "The check-in SHALL carry proposals" | Working rules, "Placement and capacity belong to omniGate", and the worker rules, "Check-out and check-in of a worker" | Nothing that a copy learned comes back, so the report names no proposal. |
-| 8 | The recovery number "rises when omniGate or a host may have lost records, so that older permits stop working" | Shared rules, "Purpose" | When only one machine lost its journal, the service refuses the earlier permits of that machine. The number does not rise, because it would stop every other machine too. |
+| 8 | The recovery number "rises when omniGate or a host may have lost records, so that older permits stop working". After "a restore, failover or journal loss that may have removed records, the affected service SHALL start frozen". | Shared rules, "Purpose", and the working rules, "Recovery from lost or restored records" | When only one machine lost its journal, that machine leaves service until it was checked, and its earlier permits are refused. omniGate does not freeze and the number does not rise, because both would stop every other machine too. |
 
 One further point is not a difference in this version. The working rules place the action
 checks, the key use and the sandbox in openBot. The owner wants the machine side to apply the
@@ -444,7 +448,7 @@ The drafts will need that change before agent work.
 | Offer all three modes from the start | Two of them need real approvals or real machines, and a mistake there could start real work. |
 | Agent work in the first service | It needs openBot, a key broker and a spending balance. The drafts also start with a fixed command. |
 | A separate package for the service | The service uses the ring rules, and one package gives one version and one release. |
-| Keep omniGate's choice of the worker in the first version and change it later | It follows both drafts as they stand. The owner asked for the other model, and a later change would rewrite placement, the permit and the redemption after they were built. |
+| Keep omniGate's choice of the worker in the first version and change it later | It follows the drafts as they stand. The owner asked for the other model, and a later change would rewrite placement, the permit and the redemption after they were built. |
 | Let the machine side choose and tell omniGate afterwards | Nothing could then refuse a second use of one worker copy before the work starts. |
 
 ## Risks / Trade-offs

@@ -131,6 +131,19 @@ points, and the reviewer also found 6 important and 8 minor ones. All were accep
 An eighth difference from the drafts is now listed. The rule on waiting security updates was
 missing and is there.
 
+The reviewer then checked
+[`930017c`](https://github.com/opensoft/omniGate-spec/commit/930017c5921d86839fc936519bebf65b9c3547da)
+and found no blocking point, 6 important ones and 8 minor ones. All were accepted.
+
+| Point | What was wrong | What changed |
+| --- | --- | --- |
+| X1 | A machine that waited for the sign-out was told both to ask again and to stop. | It asks again while only the sign-out or the end of a freeze is missing. |
+| X2 | A stopped job without a result could stay held. | It closes. |
+| X3 | After a restore, a worker copy could look free while its sign-out was still open. | It stays blocked until the factory shows none. |
+| X4 | Nothing said what happens to a result of an attempt that lists lost ones. | It is recorded and shown to the person who decides. |
+| X5 | A lost job that was sent again during the freeze could escape the comparison and run twice. | Nothing is accepted during such a freeze. |
+| X6 | The eighth difference named only half of the draft rule. | Both texts are quoted. |
+
 ## Choices by the author that go beyond the source rules
 
 - **A repeated redemption releases no input once current authority has ended.** The source rules
