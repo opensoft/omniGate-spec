@@ -111,7 +111,25 @@ already in the earlier text.
 | V16, V17 | Two ratified ring rules had no place: the domain's own check of a result, and proof that nothing of an attempt remains. | Both are required. |
 | V18 | The owner's wishes on a worker's identity and on lessons were not carried out. | Decision 9 says how, and what is still open. |
 
-Nine rules had no scenario and now have one. The minor points are corrected too.
+Nine rules had no scenario and now have one. The minor points were corrected too.
+
+The same reviewer then checked
+[`f67c866`](https://github.com/opensoft/omniGate-spec/commit/f67c866807f8ec71a46be7f6b319a91e8c9393b8).
+All five blocking points were resolved for the reported cases. The fixes had added 2 blocking
+points, and the reviewer also found 6 important and 8 minor ones. All were accepted.
+
+| Point | What was wrong | What changed |
+| --- | --- | --- |
+| W1, blocking | After a restore, one held attempt stood for several lost ones, and proof from one machine closed it for all. | It lists each lost attempt, and only a decision closes it. Each place and worker copy needs proof from its own machine. |
+| W2, blocking | A machine could prove that it received nothing, and the input could still arrive and start the job. | The proof must show that the machine closed the attempt in its journal. |
+| W3 | Some checks of a choice could not hold any more at the redemption. | The redemption names the checks that it repeats. |
+| W4 | A stop and a missing answer of the domain gave opposite orders. | The attempt stays held until the domain answers or a person decides. |
+| W5 | A job could be placed for a worker copy that was not free yet, and then wait for the operator. | Only free copies count, and a freed copy lifts the block. |
+| W6, W7 | After a restore, a worker copy could stay blocked for ever, and several lost jobs could not share a place. | The end is reported in any case, and work with a proven end keeps nothing. |
+| W8 | Input that arrived and was refused fitted no rule. | It counts as work that ended. |
+
+An eighth difference from the drafts is now listed. The rule on waiting security updates was
+missing and is there.
 
 ## Choices by the author that go beyond the source rules
 

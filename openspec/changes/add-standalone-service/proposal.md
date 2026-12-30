@@ -23,7 +23,7 @@ are not ratified yet:
 The ratified ring rules and testing rules apply too. The [design](design.md#context) lists all
 five texts.
 
-This change states how the service meets those rules and changes none of them. In seven places
+This change states how the service meets those rules and changes none of them. In eight places
 it differs from the three drafts, because the owner asked that the machine chooses the
 worker. The [design](design.md#9-let-the-machine-side-choose-the-worker) lists them. It decides
 what only omniGate has to decide: which part of them the first service covers, how the
@@ -73,7 +73,7 @@ not change them.
   the commit before it.
 - **One exception to a ratified rule.** The owner allows omniGate's own stand-ins until
   openXfactory publishes the shared ones, for development versions only.
-- **Seven differences from the three draft texts.** The drafts let omniGate choose the worker and
+- **Eight differences from the three draft texts.** The drafts let omniGate choose the worker and
   allow one active copy of a worker. This version lets the machine choose among several
   copies. The drafts have to change in their own repositories before any real use.
 - **Three draft texts must be ratified before any real use.** If their final text differs from the
