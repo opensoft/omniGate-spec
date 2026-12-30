@@ -14,7 +14,7 @@ which covers steps 2.2 and 2.3 of the
 
 ## Done when
 
-1. All ring rule files are identical to those in openXfoundry-code at `7a278cf3552b588c64d8ed2d4e0b3e1d2c24fd68`.
+1. All ring rule files are identical to those in openXfoundry-code at `1c065c8a8cd61327aec661aebee4cbd5891e6b47`.
 2. The installed package gives zero differences between both readers for 40 families, 90 variants and 144 steps.
 3. The old and the new copy give the same results, also for altered inputs.
 4. The tests pass without a network connection.
