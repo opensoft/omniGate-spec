@@ -10,16 +10,21 @@ only the ring rules, which check made-up examples and start nothing. The
 service that works with stand-ins around it. A **stand-in** is a small fake that uses the
 same interface as the real part.
 
-The rules that the service must follow are already written, in two drafts that are not
-ratified yet:
+The rules that the service must follow are already written. Most are in two pull requests that
+are not ratified yet:
 
 - the [shared Foundry rules](https://github.com/opensoft/openXfactory/blob/020191d65ed85df27f743145e1496865f94b3b47/openspec/changes/define-foundry-orchestration/specs/foundry-orchestration/spec.md)
-  in openXfactory, which callers, launchers and machine owners rely on
+  in openXfactory, which callers, launchers and machine owners rely on, and the worker rules
+  beside them
 - the [Foundry's working rules](https://github.com/opensoft/openXfoundry-spec/blob/b75a0065f9076722bd3c675b148b67bd2b2efabc/openspec/changes/define-foundry-operations/specs/foundry-operations/spec.md)
   in openXfoundry-spec, which say how omniGate keeps those promises
 
-This change does not repeat those rules. It decides what only omniGate has to decide: which
-part of them the first service covers, how the service is built and how it keeps its records.
+The ratified ring rules and testing rules apply too. The [design](design.md#context) lists all
+five texts.
+
+This change states how the service meets those rules and changes none of them. It decides
+what only omniGate has to decide: which part of them the first service covers, how the
+service is built and how it keeps its records.
 
 ## What Changes
 
@@ -59,8 +64,12 @@ not change them.
 - **No release that a parent may select.** The
   [ratified testing rules](https://github.com/opensoft/openXfactory/blob/main/openspec/changes/give-omnigate-its-own-triad/specs/factory-component-assembly/spec.md)
   require a service release to pass a minimum list of tests that openXfactory keeps. That
-  list has no service cases yet. Until it has, this service is a development version.
-- **Two drafts must be ratified before any real use.** If their final text differs from the
+  list has no service cases yet. Until it has, this service is a development version. The
+  first numbered release of the ring rules has to be cut before the service merges, or from
+  the commit before it.
+- **One exception to a ratified rule needs the owner.** The tests use omniGate's own stand-ins
+  until openXfactory publishes the shared ones.
+- **Three draft texts must be ratified before any real use.** If their final text differs from the
   revisions above, the service follows the final text. The [design](design.md) says how.
 - **The roadmap changes in one place.** It says that four more rules must be written before
   this stage. The [design](design.md#6-do-not-wait-for-the-four-open-rules) proposes to build

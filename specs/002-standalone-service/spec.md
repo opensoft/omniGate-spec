@@ -21,11 +21,12 @@ It starts only after the owner has ratified that change.
 3. Two jobs that compete for the last place give one start.
 4. An approval withdrawn just before the start gives no release of input and no start.
 5. A reused, expired or wrong-machine permit is refused and recorded each time.
-6. A lost answer, or a restart at any step of a job, gives one start at most.
+6. A lost answer, a restart at any step of a job or a restored database gives one start at most.
 7. The same tests pass with made-up settings for three different kinds of factory.
-8. The service refuses to start in any mode but the standalone test, with a part from outside the test run, or with a supplied key.
-9. Each deliberately broken version fails the test that it names.
-10. The tests pass on GitHub with no key and no connection outside the test environment.
+8. The service refuses to start in any mode but the standalone test, with a part or a database from outside the test run, or with a supplied key.
+9. Every scenario of the change has a test that can fail, including the ones for sign-outs, held attempts, stops and operators.
+10. Each deliberately broken version fails the test that it names.
+11. The tests pass on GitHub with no key and no connection outside the test environment.
 
 ## Not included
 

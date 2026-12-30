@@ -8,7 +8,7 @@ may choose SQLite instead when ratifying the change. Only the database part then
 | Part | Place in omniGate-code |
 | --- | --- |
 | The service and its command `omnigate` | `src/omnigate/service/` |
-| The three ways in: caller, host, operator | `src/omnigate/service/api/` |
+| The four ways in: caller, host, operator, decision | `src/omnigate/service/api/` |
 | Records and the database steps | `src/omnigate/service/records/` |
 | One interface for each part that omniGate asks | `src/omnigate/service/ports/` |
 | Provisional formats for the request, the permit and the launcher contract | `src/omnigate/service/formats/` |
@@ -20,14 +20,14 @@ may choose SQLite instead when ratifying the change. Only the database part then
 
 ## Order of work
 
-1. **Try the ring rules as they are.** Ask the copied ring code for a membership, a limit
-   and a reservation decision from the service's own records. Record whether that is
-   enough, as [decision 7](../../openspec/changes/add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules)
-   asks.
-2. **Records first.** Build the database steps and test them alone: one open attempt, one
-   receipt, one redemption, and the race for the last place.
+1. **Try the ring rules as they are,** with the pass conditions in [decision 7](../../openspec/changes/add-standalone-service/design.md#7-take-ring-decisions-from-the-ring-rules).
+   Record the result before any other step.
+2. **Records first.** Build the database steps and test them alone: one job for each approval,
+   one open attempt, one receipt, one redemption, the race for the last place, and the
+   recovery number with its mark.
 3. **Then the path of one job,** with the stand-ins.
-4. **Then every refusal and every fault:** repeats, lost answers, restarts at each step.
+4. **Then every refusal and every fault:** repeats, lost answers, restarts at each step, a
+   restored database and held attempts.
 5. **Then the three settings, the broken versions and the check on GitHub.**
 
 ## The ratified testing rules, scenario by scenario
@@ -38,7 +38,7 @@ of their scenarios.
 
 | Scenario | This version |
 | --- | --- |
-| A developer tests omniGate alone | Covered |
+| A developer tests omniGate alone | Covered. The database belongs to one test run, so its records stay apart from real ones. |
 | A release without the service is tested alone | Unchanged. The ring rule tests keep passing alone. |
 | A test does not finish | Covered. A skipped or unfinished required test fails the run. |
 | A release passes alone and fails in the combination | Not here. openXfoundry tests the combination, and this version offers no combination test. |

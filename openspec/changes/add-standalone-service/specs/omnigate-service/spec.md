@@ -1,63 +1,83 @@
+## Purpose
+
+Say what the first omniGate service does, what it refuses and how it is tested alone.
+
+The **source rules** are the texts that the [design](../../design.md#context) lists, each at
+its recorded revision. An attempt, a permit, a ring, a sign-out and the isolation levels mean
+what the source rules say. **Never started** means that no input was released and no work
+began. A **held** attempt is one whose outcome is uncertain.
+
 ## ADDED Requirements
 
-### Requirement: The service follows the Foundry rules at exact revisions
+### Requirement: The source rules come first
 
-The omniGate service SHALL follow the shared Foundry rules in openXfactory and the Foundry's
-working rules in openXfoundry-spec, each at one recorded revision. When a rule here and one
-of those rules disagree, that rule SHALL apply. While either set of rules is not ratified,
-the service SHALL NOT be offered for a combination test or for real work.
-
-#### Scenario: A draft changes before it is ratified
-- **WHEN** the ratified text of a rule differs from the recorded revision
-- **THEN** the service is changed to follow the ratified text before any mode other than the standalone test is offered
+The service SHALL follow the source rules at their recorded revisions. When a rule here and a
+source rule disagree, the source rule SHALL apply, and the service SHALL record the
+difference for the Foundry owner. The service SHALL NOT be offered for any mode other than
+the standalone test while a source rule is not ratified.
 
 #### Scenario: A rule here would allow more
-- **WHEN** a rule here would allow something that a shared rule refuses
-- **THEN** the service refuses it
+- **WHEN** a rule here would allow something that a source rule refuses
+- **THEN** the service refuses it and records the difference for the Foundry owner
 
 ### Requirement: The first service starts for standalone tests only
 
 The service SHALL read its mode from its settings at start and SHALL NOT change it while it
-runs. This version SHALL start only in the standalone test mode. It SHALL refuse to start
-in any other mode and SHALL name the setting. The mode SHALL appear in every permit and
-every record.
-
-Every part that the service talks to SHALL prove an identity that was issued for that one
-test run. The service SHALL refuse to start while its settings name a part without that
-identity, and SHALL NOT use an answer from such a part. The service SHALL create its own
-signing keys at each start and SHALL refuse a key that its settings supply.
+runs. This version SHALL start only in the standalone test mode. In any other mode it SHALL
+refuse to start and SHALL name the setting. The mode SHALL appear in every permit and record.
 
 #### Scenario: The settings ask for real work
 - **WHEN** the service is started with the mode for real work or for a combination test
 - **THEN** it does not start and says that this version does not offer that mode
 
-#### Scenario: A test names a real service
-- **WHEN** the settings for a standalone test name a part that has no identity from this test run
-- **THEN** the service does not start and names the setting
+### Requirement: Every part proves that it belongs to the test run
 
-#### Scenario: A test is given a key
-- **WHEN** the settings supply a signing key
-- **THEN** the service does not start
+Every part that the service talks to SHALL prove an identity that was issued for that one
+test run. The service SHALL refuse to start while its settings name a part without that
+identity, and SHALL NOT use an answer from such a part.
+
+#### Scenario: A test names a real service
+- **WHEN** the settings name a part that has no identity from this test run
+- **THEN** the service does not start and names the setting
 
 #### Scenario: A part from another test answers
 - **WHEN** a part with an identity from another test run answers while the service runs
 - **THEN** the service does not use the answer, and nothing starts because of it
 
+### Requirement: Keys and records belong to one test run
+
+The service SHALL create its own signing keys at the first start of a test run and SHALL keep
+them for later starts in that run. It SHALL refuse a signing key that its settings supply. It
+SHALL bind an empty database to the test run at the first start, and SHALL refuse to start on
+a database that belongs to another run or holds records that name no run.
+
+#### Scenario: A test is given a key
+- **WHEN** the settings supply a signing key
+- **THEN** the service does not start
+
+#### Scenario: The service restarts within a run
+- **WHEN** the service starts again in the same test run and a machine shows a permit from before the restart
+- **THEN** the service can check that permit with the same key
+
+#### Scenario: The database belongs to something else
+- **WHEN** the settings name a database from another test run or one with other records
+- **THEN** the service does not start, names the setting and changes nothing in that database
+
 ### Requirement: The first service runs one kind of job
 
-The service SHALL accept a job that runs one fixed command at the standard class, at
-isolation level 1, in exactly one ring, on a host outside the governed estate. It SHALL
-refuse every other kind of job before it reserves capacity, and the refusal SHALL name what
-is not supported. A request SHALL name its version and each need that it has. The service
-SHALL refuse a version or a need that it does not know.
+The service SHALL accept only an ordinary job that runs one fixed command at the standard
+class and at isolation level 1, on a host outside the governed estate. It SHALL refuse every
+other kind before it reserves capacity, and the refusal SHALL name what is not supported. A
+request SHALL name its version and each need that it has. The service SHALL refuse a version
+or a need that it does not know.
 
 #### Scenario: A job asks for an agent
 - **WHEN** a request names an agent, a model, a provider or a key reference
 - **THEN** the service refuses it before it reserves capacity and names the unsupported need
 
-#### Scenario: A job names no usable ring
-- **WHEN** a request names no ring, more than one ring or a ring that no eligible machine has selected
-- **THEN** the service refuses it or lets it wait, and never places it in another ring
+#### Scenario: A job is of another kind
+- **WHEN** a request is for a test attempt, a privileged sandbox, node maintenance, a record lookup, a governed host or a host with a temporary host record
+- **THEN** the service refuses it before it reserves capacity and names what is not supported
 
 #### Scenario: A job states a need that has no rule yet
 - **WHEN** a request states an urgency, a place where its data must stay or a need for special hardware
@@ -67,13 +87,66 @@ SHALL refuse a version or a need that it does not know.
 - **WHEN** a request asks for a change to an outside service
 - **THEN** the service refuses it
 
-### Requirement: A repeated request creates one job
+### Requirement: The service sets the isolation level
+
+The service SHALL set the isolation level itself, with the rules that the Foundry owner
+approved, from the job's rights, the origin of its code, its data, its network access and its
+credentials. It SHALL NOT take a level from the request. A job that needs level 2 or 3 SHALL
+be refused as unsupported. When a fact is missing or no rule fits, the job SHALL wait without
+a reservation.
+
+#### Scenario: A request claims a lower level
+- **WHEN** a request claims level 1 and its facts show administrator rights, protected data or the open internet
+- **THEN** the service refuses it as unsupported and reserves nothing
+
+#### Scenario: A fact is missing
+- **WHEN** a request does not say where its code comes from
+- **THEN** the job waits, nothing is reserved and an operator can see the reason
+
+### Requirement: A job names one ring that its approval covers
+
+A request SHALL name exactly one ring, in a field that the job's approval covers. The service
+SHALL refuse a job whose ring is missing, named more than once, named outside that field or
+selected on no machine. It SHALL NOT place a job in another ring. A job MAY wait only when a
+machine that selected the ring exists and cannot take it yet.
+
+#### Scenario: A job names no usable ring
+- **WHEN** a request names no ring, two rings or a ring that no machine has selected
+- **THEN** the service refuses it before it reserves capacity
+
+#### Scenario: The ring stands in a descriptive field
+- **WHEN** the ring is named only in a part of the request that the approval does not cover
+- **THEN** the service refuses the job
+
+#### Scenario: Every machine of the ring is busy
+- **WHEN** a machine has selected the ring and has no capacity left
+- **THEN** the job waits and no other ring receives it
+
+### Requirement: One approval gives one job
+
+Before it reserves anything, the service SHALL check that the job's approval is current and
+covers the digest of the request, and SHALL hold the approval service's single claim on the
+job. It SHALL refuse an approval that was given by an agent or automated client for its own
+request. A second submission of the same approved job SHALL NOT create a second job, whatever
+its operation ID or caller.
+
+#### Scenario: One approved job is submitted twice under different IDs
+- **WHEN** the same approved job arrives with a new operation ID or from another caller
+- **THEN** no second job and no second attempt exist, and the caller is told so within its rights
+
+#### Scenario: The approval does not cover the request
+- **WHEN** the approval is missing, withdrawn or names another digest
+- **THEN** the service refuses the job and reserves nothing
+
+#### Scenario: The claim cannot be confirmed
+- **WHEN** the approval service does not answer the request for the claim
+- **THEN** nothing is reserved and the same request for the claim is repeated
+
+### Requirement: A repeated request gets its first answer
 
 The service SHALL bind each submission to the caller's scope, an operation ID and the digest
-of the request. An identical repeat from an authorized caller SHALL return the first
-receipt. Changed content under the same operation ID SHALL conflict. The service SHALL check
-who is calling and what that caller may see on every operation, including a repeat and a
-read.
+of the request. An identical repeat from an authorized caller SHALL return the first receipt.
+Changed content under the same operation ID SHALL conflict.
 
 #### Scenario: The answer to a submission is lost
 - **WHEN** a caller sends the same request again with the same operation ID
@@ -83,25 +156,74 @@ read.
 - **WHEN** a caller sends different content with an operation ID that was used before
 - **THEN** the service answers with a conflict and creates no job
 
+### Requirement: Callers see only what they may see
+
+The service SHALL check who is calling and what that caller may see on every operation,
+including a repeat and a read. A caller SHALL see no name of a machine, worker or launcher.
+Every unsuccessful answer SHALL say whether the request was refused, had no effect and may be
+sent again, or has an unknown effect.
+
 #### Scenario: A caller without access asks about a job
 - **WHEN** a caller that may not see a job asks for its status, its evidence or its receipt
 - **THEN** the service refuses without showing whether the job exists
 
+#### Scenario: The effect is not known
+- **WHEN** the service cannot tell whether a job has reached a machine
+- **THEN** the answer has the unknown class and the job ID, and points to the status
+
+#### Scenario: A caller asks what is offered
+- **WHEN** a caller asks for the capabilities
+- **THEN** the answer lists the operations, versions and limits, and names no machine, worker or launcher
+
+### Requirement: Only an eligible worker and machine get a job
+
+The service SHALL place a job only where all of these are current and agree:
+
+- the factory's binding of the worker to the machine, and the machine's lease
+- the machine's health report, no older than its limit
+- the qualification of the worker's profile for the skill and the fixed command, and the factory's approval of that worker for it
+- ring membership, the owner's selection of the ring, the device plan, and consent to install and to run work
+- a setup from the publisher's signed release and a passed ring qualification for that profile
+- escape test evidence for level 1 that covers the needed setup, including its network, and is at most 30 days old
+- capacity on the worker, the machine and the ring
+
+In this version the stand-ins SHALL supply this evidence ready-made. Missing, old or
+conflicting evidence SHALL exclude the worker, and an operator SHALL be able to see why.
+
+#### Scenario: A worker is not qualified or not approved
+- **WHEN** the qualification or the factory's approval of the worker is missing, withdrawn, expired or for another command
+- **THEN** the service excludes that worker before it reserves capacity
+
+#### Scenario: Two machines claim one worker
+- **WHEN** two machines report the same factory worker
+- **THEN** no new placement and no redemption succeeds for that worker until the conflict is resolved
+
+#### Scenario: Evidence is too old
+- **WHEN** the health report has passed its limit or the escape test evidence is more than 30 days old
+- **THEN** the machine receives no new job
+
+#### Scenario: A ring requirement is missing
+- **WHEN** consent, the device plan or the ring qualification is missing for a machine
+- **THEN** the machine receives no job from that ring
+
 ### Requirement: Placement and reservation are one step
 
-The service SHALL choose the worker and the machine for an attempt. It SHALL create the
-attempt and reserve capacity on the worker, the machine and the ring in one database
-transaction. A job SHALL have at most one open attempt, and the database itself SHALL
-refuse a second one. Attempt numbers within a job SHALL only go up.
-
-The service SHALL issue no permit before the factory has signed the worker out to the
-chosen machine. When the factory refuses, the service SHALL close the attempt as never
-started and release its reservation once. While no answer arrives, it SHALL keep the
-attempt open and repeat the same request.
+The service SHALL choose the worker and the machine. It SHALL create the attempt and reserve
+capacity on the worker, the machine and the ring in one database transaction. The ring
+decision SHALL hold inside that transaction. A job SHALL have at most one open attempt, and
+the database itself SHALL refuse a second one. Attempt numbers within a job SHALL only go up.
 
 #### Scenario: Two jobs compete for the last place
 - **WHEN** two jobs are placed at the same time and capacity is left for one
 - **THEN** one reservation succeeds, the other job waits, and the recorded use stays within every limit
+
+### Requirement: The factory signs the worker out first
+
+The service SHALL issue no permit before the factory has signed the worker out to the chosen
+machine. A saved copy of the worker record SHALL NOT count as a sign-out. When the factory
+refuses, or the job is cancelled before an answer arrives, the service SHALL close the
+attempt as never started and release its reservation once. While no answer arrives, it SHALL
+keep the attempt open and repeat the same request.
 
 #### Scenario: The factory refuses the sign-out
 - **WHEN** the factory's record shows the worker signed out elsewhere
@@ -111,51 +233,187 @@ attempt open and repeat the same request.
 - **WHEN** no answer to a sign-out request arrives
 - **THEN** no permit is issued, the attempt stays open and the same request is repeated
 
-### Requirement: One permit allows one start
+#### Scenario: A job is cancelled while the factory is silent
+- **WHEN** a job is cancelled before the factory has answered
+- **THEN** the attempt closes as never started, its reservation is released once and the end is reported to the factory until it confirms
 
-The service SHALL issue one expiring, single-use permit for each attempt. The permit SHALL
-bind what the shared rules list, as far as this version uses it, and the digest of the
-approved work order. When a machine redeems a permit, the service SHALL check again that
-the approval, the ring membership and selection, the consent, the lease, the sign-out and
-the reservation are current. When a check fails, it SHALL release no input.
+### Requirement: The permit binds the whole attempt
 
-The service SHALL refuse a permit that was redeemed before, has expired or is shown by
-another machine, and SHALL record each such use. When the same machine repeats a redemption
-with the same one-time value before it reports a start, the service SHALL give the same
-answer. A permit that expires without a redemption SHALL close the attempt as never started
-and SHALL release its reservation once.
+The service SHALL issue one expiring, single-use permit for each attempt. It SHALL bind:
+
+- the mode, the recovery number, the job and the attempt number
+- the worker, its version and its sign-out, the machine, the lease and the binding revision
+- the skill, profile and policy references, the ring, the class and the isolation level
+- the launcher, the input digests and the digest of the approved work order, which names the fixed command and every allowed action and address
+- the start deadline, the run deadline and the offline limit, which SHALL be at most 60 minutes
+
+The other fields that the source rules list belong to agents, keys, spending and sandboxes.
+The permit SHALL say that they are not used.
+
+#### Scenario: A permit is issued
+- **WHEN** the service issues a permit
+- **THEN** every listed field has a value and every unused field is marked as not used
+
+#### Scenario: The work order changes after approval
+- **WHEN** one allowed action, address or the command differs from the approved digest
+- **THEN** nothing starts
+
+### Requirement: A redemption checks everything again
+
+A machine SHALL redeem a permit with a short-lived host proof that names the host, the lease
+and the permit. At redemption the service SHALL check again that:
+
+- the approval is current and no stop was requested
+- ring membership, the selection of the ring and consent are current
+- the lease, the binding and the sign-out are current and name this machine and worker
+- the qualification, the approval of the worker and the isolation evidence are current
+- the reservation still stands
+
+When a check fails, the service SHALL release no input and SHALL record the refusal. A lease
+renewal that keeps the machine, worker and profile SHALL NOT invalidate a permit.
 
 #### Scenario: The approval is withdrawn just before the start
 - **WHEN** the approval is withdrawn after the launch and before the redemption
 - **THEN** the redemption fails, no input is released, nothing starts and the refusal is recorded
 
+#### Scenario: A stop is requested before the redemption
+- **WHEN** a caller asks to stop a job after its permit was issued and before it is redeemed
+- **THEN** the redemption fails, no input is released and nothing starts
+
+#### Scenario: Evidence ends before the redemption
+- **WHEN** consent, the lease, the qualification, the worker's approval or the isolation evidence ends after the permit was issued
+- **THEN** the redemption fails, no input is released and nothing starts
+
+#### Scenario: The host proof does not fit
+- **WHEN** the host proof is missing, too old or names another host, lease or permit
+- **THEN** the redemption fails and no input is released
+
+### Requirement: One permit allows one start
+
+The service SHALL refuse a permit that was redeemed before, has expired or is shown by
+another machine, and SHALL record each such use. When the same machine repeats a redemption
+with the same one-time value, before it reports a start and before the permit expires, the
+service SHALL give the same answer. It SHALL release no input to a repeat after a stop was
+requested or the approval was withdrawn.
+
 #### Scenario: A permit is used wrongly
-- **WHEN** a permit is shown a second time, after its expiry or by another machine
+- **WHEN** a permit is shown with a new one-time value after its redemption, after its expiry or by another machine
 - **THEN** the service refuses it, releases no input and records the use
 
 #### Scenario: The answer to a redemption is lost
-- **WHEN** the same machine redeems again with the same one-time value before it reports a start
+- **WHEN** the same machine redeems again with the same one-time value before it reports a start and before the permit expires
 - **THEN** it gets the same answer and one start at most is possible
 
+#### Scenario: A repeat comes too late
+- **WHEN** the same machine repeats its redemption after the permit has expired
+- **THEN** the service refuses it and releases no input, and the attempt stays open because it was redeemed
+
+### Requirement: Few things close an attempt
+
+Only these SHALL close an attempt: evidence from the machine, a refused sign-out, a
+cancellation before any permit was issued, a permit that expired unused, or a recorded
+decision under [the rule on held attempts](#requirement-only-the-right-person-settles-a-held-attempt).
+
+An expired permit SHALL close the attempt as never started only when no redemption is
+recorded, the permit was issued under the current recovery number and no input was readable
+before a redemption. Otherwise the attempt SHALL be held.
+
 #### Scenario: A permit expires unused
-- **WHEN** a permit passes its expiry with no redemption
+- **WHEN** a permit passes its expiry with no redemption and no recovery has happened since it was issued
 - **THEN** the attempt closes as never started and its reservation is released once
 
-### Requirement: A lost answer or a restart never causes a second start
+#### Scenario: A permit from before a recovery expires
+- **WHEN** a permit was issued before a recovery, passes its expiry and has no redemption on record
+- **THEN** the attempt is held, its capacity stays reserved and no other attempt starts
+
+### Requirement: A further attempt needs proof or a new approval
+
+The service SHALL create a further attempt for a job only when the earlier attempt is proven
+never to have received its input, or when a new approval was given after that attempt closed.
+It SHALL make every admission check again.
+
+#### Scenario: A decision closes a redeemed attempt
+- **WHEN** a recorded decision closes an attempt whose permit was redeemed
+- **THEN** no further attempt starts under the earlier approval
+
+#### Scenario: An attempt never started
+- **WHEN** an attempt closed as never started and the approval is still current
+- **THEN** a further attempt may follow, with a higher number and new checks
+
+### Requirement: Only the right person settles a held attempt
+
+An attempt whose outcome is uncertain SHALL be held. The service SHALL keep two questions
+apart: whether the work has ended, and whether the job may close or run again.
+
+- **The work.** Capacity SHALL be released only when the machine proves the end or when the operator takes a lost machine out of service.
+- **The job.** Only the person who approved it, or a deputy that this person named, SHALL decide. For a job that only agents approved, the Foundry owner SHALL decide while the xFactory Foremen are not in service.
+
+The service SHALL check the identity of whoever decides and SHALL refuse the operator, the
+requester and any agent or automated client in that role. Passing time SHALL repeat an alert
+and SHALL do nothing else.
+
+#### Scenario: The machine is cut off after the redemption
+- **WHEN** a permit was redeemed and neither the machine nor its launcher answers
+- **THEN** the attempt is held, its capacity stays reserved and no second attempt starts
+
+#### Scenario: The wrong person decides
+- **WHEN** an operator or a requester who did not approve the job tries to settle a held attempt
+- **THEN** the service refuses and the attempt stays held
+
+#### Scenario: The approver decides
+- **WHEN** the approver records a decision and a reason and the machine has proven nothing
+- **THEN** the attempt closes with its uncertainty on record and its capacity stays reserved
+
+#### Scenario: The work has ended but nobody has decided
+- **WHEN** the machine proves that the work of a held attempt has ended
+- **THEN** its capacity is released once and the job neither closes nor runs again
+
+#### Scenario: Nobody answers
+- **WHEN** an attempt stays held past its alert time
+- **THEN** the alert is repeated and nothing else changes
+
+### Requirement: Records are stored before an answer leaves
 
 The service SHALL store each change before it sends the answer. After a restart it SHALL
 continue from its records and SHALL rely on nothing that was held in memory alone. It SHALL
-store each call that another service must receive with the change that causes it, and SHALL
-repeat that call until it is confirmed. The recovery number SHALL be kept outside the
-database, and the service SHALL refuse a permit that was issued under a lower number.
-
-A launcher's report SHALL count as an observation only. The service SHALL NOT send an
-attempt to a second launcher. Only evidence from the machine, an unused expired permit or a
-recorded decision SHALL close an attempt.
+store each call that another service must receive together with the change that causes it, and
+SHALL repeat that call until it is confirmed.
 
 #### Scenario: The service restarts during a job
 - **WHEN** the service stops and starts again at any step between the submission and the recorded result
 - **THEN** the job continues from its records and one start at most is seen
+
+### Requirement: A restored database starts frozen
+
+The service SHALL keep a recovery number and a mark of its newest record outside the
+database, and SHALL move the mark before the answer to a change leaves. When the database is
+older than the mark, or the mark is missing for a database that holds records, the service
+SHALL start frozen and raise the recovery number. It SHALL refuse every permit with a lower
+number. A plain restart SHALL NOT raise the number.
+
+Before it reopens, the service SHALL compare its records with the machines' journals and the
+approval service, and SHALL hold every job that it cannot account for. A machine that has
+lost its journal SHALL receive no work until it has been checked.
+
+#### Scenario: The database is restored to an earlier time
+- **WHEN** the service starts with a database from before a permit was redeemed
+- **THEN** it starts frozen, the recovery number goes up, the earlier permit is refused and the job is held until it is accounted for
+
+#### Scenario: A plain restart
+- **WHEN** the service starts again and the database is as new as the mark or newer
+- **THEN** it does not freeze, and earlier permits keep their value
+
+#### Scenario: A machine has lost its journal
+- **WHEN** a machine reports that it has lost its journal
+- **THEN** it receives no job and no input until it has been checked
+
+### Requirement: A launcher only delivers
+
+The service SHALL use only the launcher that a reviewed record binds to the kind of host, by
+version and digest. An attempt SHALL keep that launcher. A launch request SHALL carry no
+input, credential or instruction. When the launcher is unavailable or lacks a guarantee, the
+service SHALL launch nothing and SHALL NOT use another one. A launcher's report SHALL count
+as an observation only.
 
 #### Scenario: A launcher delivers twice
 - **WHEN** a launch request for one attempt reaches the machine more than once
@@ -163,76 +421,126 @@ recorded decision SHALL close an attempt.
 
 #### Scenario: A launcher stays silent
 - **WHEN** a launcher gives no answer after a possible delivery
-- **THEN** the service waits for the redemption or for the permit's expiry and resends nothing through another launcher
+- **THEN** the service waits for the redemption or for the permit's expiry and sends nothing through another launcher
 
-#### Scenario: The database is restored to an earlier time
-- **WHEN** the service starts with a database from before a permit was redeemed
-- **THEN** it starts frozen, the recovery number goes up and the earlier permit is refused
+#### Scenario: A launcher reports another machine or a finished job
+- **WHEN** a launcher reports a machine that the service did not choose, or a completion that the machine has not reported
+- **THEN** the service records it, and neither the attempt nor the job changes
 
-### Requirement: Results and stop requests are checked
+### Requirement: Each contact tells a machine whether to go on
 
-A request to stop SHALL have the same effect however often it is sent. The service SHALL
-keep a request to stop apart from a confirmed stop, and SHALL keep the capacity until the
-machine proves the end, a permit expires unused or no permit was issued.
+At each contact from a machine with an open attempt, the service SHALL check whether the
+approval, the lease and ring membership are current and whether a stop was requested. Its
+answer SHALL tell the machine to go on or to stop. The service SHALL send a new signed copy
+of the worker record only after the factory has confirmed the sign-out again.
 
-Before the service verifies a result, it SHALL check the attempt number, the worker, the
-machine, the digests of input and output and the current approval. It SHALL record a late,
-repeated or conflicting result and SHALL NOT use it. When an attempt closes, the service
-SHALL report the end to the factory until the factory confirms it. An attempt whose end is
-uncertain SHALL be held, and passing time SHALL NOT close it, release its capacity or start
-another attempt.
+#### Scenario: The approval is withdrawn during the work
+- **WHEN** the approval, the lease or ring membership ends while a job runs
+- **THEN** the next answer tells the machine to stop, no further input is released and the capacity stays reserved until the end is proven
+
+#### Scenario: The factory does not confirm the sign-out again
+- **WHEN** the signed copy is about to end and the factory has not confirmed the sign-out again
+- **THEN** the service sends no new copy
+
+### Requirement: A stop request is not a stop
+
+A request to stop SHALL have the same effect however often it is sent. The service SHALL keep
+a request to stop apart from a confirmed stop. It SHALL keep the capacity until the machine
+proves the end, or until the attempt closes as never started.
 
 #### Scenario: A stop request meets a finished job
 - **WHEN** a request to stop is waiting and the machine reports the result
 - **THEN** one final outcome is recorded with both events, and the capacity is released once
 
+### Requirement: A result is checked before it counts
+
+Before the service verifies a result, it SHALL check the attempt number, the worker, the
+machine and its binding, the source, the ring, the qualified profile, the tools, the scope,
+the digests of input and output, the required evidence, and that approval, ring membership
+and lease are current. It SHALL record a late, repeated, conflicting or refused result and
+SHALL NOT use it. It SHALL keep the measured use with the attempt and mark what is missing.
+
 #### Scenario: A closed attempt reports a result
 - **WHEN** a result carries the number of a closed or earlier attempt
 - **THEN** it is recorded and changes neither the accepted state nor any reservation
 
-#### Scenario: The machine is cut off after the redemption
-- **WHEN** a permit was redeemed and neither the machine nor its launcher answers
-- **THEN** the attempt is held, its capacity stays reserved and no second attempt starts
+#### Scenario: Ring membership ended before the result
+- **WHEN** a person leaves the ring, or membership is revoked, before the result arrives
+- **THEN** the result is refused and recorded
+
+#### Scenario: Evidence is missing
+- **WHEN** a result lacks required evidence or a digest does not match
+- **THEN** the service does not verify it
+
+### Requirement: Verified, recorded and approved stay apart
+
+The service SHALL keep three separate facts about a result: that it verified the outcome,
+that the approval service recorded it, and that the owning domain approved its use. It SHALL
+NOT present one as another. When an attempt closes after a sign-out was requested, the
+service SHALL report the end to the factory until the factory confirms it.
+
+#### Scenario: The approval service has not confirmed
+- **WHEN** the service has verified an outcome and the approval service has not confirmed it
+- **THEN** the status shows it as verified and not yet recorded, and the report is repeated
+
+#### Scenario: The report of an ended attempt is lost
+- **WHEN** an attempt has closed and the factory has not confirmed the report
+- **THEN** the service repeats the same report and the worker is signed in once
+
+### Requirement: An operator can look and freeze
+
+An operator SHALL be able to see which workers are eligible and why not, which launcher
+serves which kind of host and which attempts are open. An operator SHALL be able to freeze
+new launches and to take a lost machine out of service. A freeze SHALL NOT block results,
+stop requests or health reports. No operator operation SHALL approve a job or issue a permit.
+
+#### Scenario: A freeze during live work
+- **WHEN** an operator freezes launches while attempts are running
+- **THEN** no new attempt launches, and results, stop requests and health reports are still accepted
 
 ### Requirement: A factory changes settings and never code
 
 Everything that differs between factories SHALL come from settings: its rings, worker
-profiles, machines, limits and the parts that the service talks to. The service SHALL
-refuse to start with a setting that would allow more than a shared rule allows. Real
-settings, machine details and keys SHALL stay out of omniGate's public repositories.
+profiles, machines, limits and the parts that the service talks to. The service SHALL refuse
+to start with a setting that would allow more than a source rule allows. Real settings,
+machine details and keys SHALL stay out of omniGate's public repositories.
 
 #### Scenario: Three kinds of factory
 - **WHEN** the same tests run with made-up settings for three different kinds of factory
 - **THEN** they pass each time with the same code
 
 #### Scenario: A setting would allow more
-- **WHEN** a setting gives a limit above the one that a shared rule fixes
+- **WHEN** a setting gives an offline limit above 60 minutes or escape test evidence more than 30 days
 - **THEN** the service does not start and names the setting
 
-### Requirement: The service is tested alone, with counted effects
+### Requirement: The service is tested alone
 
-The service's tests SHALL pass from a public checkout with no key, no other Foundry
-repository and no connection outside the test environment, once the listed dependencies are
-installed. They SHALL use the same code and the same kind of database as real work. An
-observer that the service cannot influence SHALL count every start and every release of
-input. A required test that is skipped, interrupted or without a result SHALL count as
-failed.
-
-The test kit SHALL hold a deliberately broken version for each group of tests and SHALL
-name the test that must notice it. A broken version SHALL refuse settings for real work.
-
-Until openXfactory publishes the shared formats and stand-ins, the service SHALL use its own
-and SHALL mark each as provisional. It SHALL replace each one in the change that adopts the
-shared one.
+The service's tests SHALL pass from a public checkout with no key from outside the test, no
+other Foundry repository and no connection outside the test environment, once the listed
+dependencies are installed. They SHALL use the same code and the same kind of database as
+real work. Every format and stand-in that openXfactory has not published yet SHALL be marked
+as provisional.
 
 #### Scenario: A developer tests the service alone
 - **WHEN** a developer starts the service and its stand-ins from a public checkout
 - **THEN** a made-up job goes from the request to a recorded result with one start and one release of input
 
+### Requirement: Effects are counted from outside
+
+An observer that the service cannot influence SHALL count every start, every release of input
+and every forbidden attempt. A required test that is skipped, interrupted or without a result
+SHALL count as failed. The test kit SHALL hold a deliberately broken version for each group
+of tests and SHALL name the test that must notice it. A broken version SHALL refuse settings
+for real work.
+
+#### Scenario: A required test is skipped
+- **WHEN** a required test is skipped or gives no result
+- **THEN** the whole run does not pass
+
 #### Scenario: A broken version is tested
 - **WHEN** the tests run against the version that accepts a used permit a second time
 - **THEN** the named test fails
 
-#### Scenario: A shared format is published
-- **WHEN** openXfactory publishes the shared format for the permit
-- **THEN** the change that adopts it removes the provisional one
+#### Scenario: A broken version is started for real work
+- **WHEN** a broken version is started with settings for real work
+- **THEN** it refuses to start
