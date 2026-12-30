@@ -25,3 +25,8 @@ navigation; authority travels in grants, and a project that keeps spec and
 code in one repository is reviewed identically.
 
 Topic: `xf-project-omnigate`.
+
+## Ring rules
+
+Read the [proposal](openspec/changes/publish-ring-rules/proposal.md) and the
+[feature](specs/001-ring-rules/spec.md).
