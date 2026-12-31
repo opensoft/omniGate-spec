@@ -38,19 +38,18 @@ A second observer followed the Linux kernel instead of Docker and counted the sa
 | Question | Answer | Follows from it |
 | --- | --- | --- |
 | Does Linux come back when it ends while Windows keeps running? | Not through the retry of a Windows task. Nothing happened for 6 minutes. A loop of our own had it ready after 11 and 12 seconds | The helper starts Linux again by itself |
-| Can Linux start a Windows program? | Not with that switch off. Seven tries failed, as root, as the job's account and from a container. With the switch on, every try outside a container worked | The slot tool tries it after each start of Linux |
+| Can Linux start a Windows program? | Not with that switch off. Seven tries failed, as root, as the job's account and from a container. With the switch on, every try outside a container worked | omniSupervisor tries it after each start of Linux |
 | Does an entry in Linux show that the switch is off? | No. The entry `WSLInterop` stays there and says `enabled` in both cases | Only a real try counts |
 | Does Linux see Windows folders? | With the drives switched off it still got one read-only folder with graphics drivers. Switching graphics off removed it | Three switches and not two |
 | Can the job reach the graphics device? | The device file `/dev/dxg` stays, and every account in Linux may open it. A container does not see it | It stays out of the container |
-| Does Docker start a container by itself after a restart? | Yes, when the container asks for it | The slot tool switches that off and reads it back |
+| Does Docker start a container by itself after a restart? | Yes, when the container asks for it | omniSupervisor switches that off and reads it back |
 
 ## What it did not show
 
 - **The helper as a Windows service.** Linux belonged to an ordinary local account that may not sign
   in, and a Windows task started it. Task 2.2 has to show the same for a service.
 - **Windows 11 or a managed machine.** This was Windows Server, joined to nothing.
-- **Every limit set by root.** Only processors and memory were tried without Docker's own limits. The
-  slot tool's tests try the others.
+- **Every limit set by root.** Only processors and memory were tried without Docker's own limits. omniSupervisor's tests try the others.
 - **That a hostile program is held.** The commands only used up their own small limits.
 - **Anything about omniManager.** It has no code yet.
 

@@ -17,5 +17,22 @@ principle VII, and only for the combination test of this version. The third revi
 parts that run by hand. The [design](../design.md#11-name-every-difference-from-the-drafts) names
 them, and the owner agrees to them only by ratifying the change.
 
+## The programs on a machine
+
+On December 31, 2026 Brett Heap compared Python, .NET and Rust and then chose this split. It
+replaces the earlier text, in which all three programs were .NET 10 and omniSupervisor was called
+the slot tool.
+
+| Question | Choice |
+| --- | --- |
+| Which programs run on a machine? | A small helper for Windows, omniManager and omniSupervisor |
+| In which language? | The helper in .NET 10, the other two in Rust. The service stays in Python |
+| Where does omniManager run? | In Windows, outside Linux |
+| Where does omniSupervisor run? | Directly in Linux as a system service, and not in a container |
+| What does omniSupervisor do? | It starts, limits, watches, stops and cleans up each job. It decides nothing about permits |
+| What about jobs that need Windows? | Later. The same program, built for Windows, in a virtual machine with Windows |
+
+## What this record does not do
+
 **These answers do not ratify the change.** They allow no code, no machine and no pull request yet. A
 ratification names the exact revision and comes after the independent review.

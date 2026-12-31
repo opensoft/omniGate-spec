@@ -14,8 +14,9 @@ That can be shown with one fixed command, without GitHub, keys, agents or real i
 
 ## What Changes
 
-- **Add omniManager to omniGate-code.** It is a small Windows service in .NET 10. A helper keeps
-  Linux running, and a slot tool inside Linux runs one command at a time in a fixed container.
+- **Add omniManager to omniGate-code.** It is a Windows service that decides and answers to omniGate. A
+  small helper keeps Linux running. **omniSupervisor**, a service inside Linux, runs one command at a
+  time in a fixed container and watches it.
 - **Start it in one mode only, the combination test.** It runs on a throwaway test machine and
   refuses to start on a machine that an organization manages.
 - **Let the omniGate service start for a combination test.** Today it offers the standalone test only.
@@ -30,13 +31,14 @@ That can be shown with one fixed command, without GitHub, keys, agents or real i
   so either.
 - **Let the test kit serve a machine from outside,** with its own identity, and lose answers or cut
   contact at a named step.
-- **Allow .NET for the machine side.** The constitution names Python on Linux for all code today.
+- **Allow Rust and .NET for the machine side.** omniManager and omniSupervisor are Rust, and the helper is
+  .NET 10. The constitution names Python on Linux for all code today.
 
 ## Not in this version
 
-GitHub and its runners, keys and secrets, agents, open internet, client data, real leases, joining an
-organization, the signed installer, updates, more than one job at a time, machines that people also
-use, and every need that the omniGate service itself refuses.
+GitHub and its runners, keys and secrets, agents and openBot, jobs that need Windows, open internet,
+client data, real leases, joining an organization, the signed installer, updates, more than one job
+at a time, machines that people also use, and every need that the omniGate service itself refuses.
 
 ## Capabilities
 
@@ -51,7 +53,7 @@ use, and every need that the omniGate service itself refuses.
 
 ## Impact
 
-- **omniGate-code:** a new folder for the machine side and a second language. In the service, every call
+- **omniGate-code:** a new folder for the machine side and two more languages. In the service, every call
   of a machine changes, and so do the stored records, the formats for health and results, the settings
   and the test kit
 - **omniGate-spec:** one new specification, one changed one and one line of the constitution

@@ -4,6 +4,9 @@ On December 30, 2026, a reviewer who had not written this change compared it wit
 the Foundry drafts, the constitution and the code of the service. The reviewer changed nothing. The
 author then checked each finding in the texts and the code before correcting anything.
 
+The parts up to the third reading keep their words. They call omniSupervisor the slot tool, and all
+three programs were still .NET 10 then.
+
 **Result: 32 findings.** Four blocked the change, 19 had to be fixed and nine were small. All 32 were
 right and are answered below. One of them needed the owner, who has answered it, see question 5 in the
 [design](../design.md#answered-questions).
@@ -134,26 +137,50 @@ were left. Three sentences in the two specifications answer three of them, and o
 read those. The fourth is for the tests: a real service allows three refused choices today, so the
 scenario with four needs the stand-in.
 
+## Fourth reading, after the new split
+
+On December 31 the owner chose other programs and languages for the machine, see the
+[decisions](decisions.md#the-programs-on-a-machine). The same reviewer read the changed text.
+**Result: one finding to fix and five small ones,** and some notes on claims and scenarios. The
+reviewer found no new way to a second start. All are answered:
+
+| Point | Answer |
+| --- | --- |
+| **To fix:** if omniSupervisor stays down, nothing stops the command at its time | omniManager orders the stop as well. Without a confirmation within 45 seconds the helper ends Linux |
+| A rule said that no program takes orders from another one | It names the one exception |
+| omniSupervisor's own line could count as proof that the command ran | Only the container engine shows that |
+| The highest values were lost when omniSupervisor restarts | They outlive it, or the answer says that they cover a part |
+| An interrupted preparation lost a healthy job | The sandbox is prepared again, and what is left of the first try is removed |
+| A slow order could hold up the watching and the stop | Both go on during an order |
+| Three claims on Rust, .NET and Linux's service manager were too strong | Reworded, and tasks 2.2 and 3.1 check them |
+| Five scenarios were vague, or a rule had none that could fail | Reworded or added |
+
+The reviewer then checked the corrections and found all of these points closed. One new fault was in
+the correction of an interrupted preparation: emptying the sandbox closes the attempt, so the job
+could not run after it. An order to prepare now removes what is left by itself. Eight small wishes
+were taken on as well, such as an order to stop that waits for no other one. Only the author has
+read these last edits.
+
 ## Simulation of the start rules
 
 Two readings had missed a way to a second start, so the author did not rely on another one. A small
 throwaway program goes through every order of steps and failures that a fixed number of failures
-allows: omniManager stops, Windows restarts, Linux ends, the disk is set back, omniGate's database
-is restored, an answer is lost, a call arrives late, omniGate stops halfway, a permit or deadline
-passes and a person decides. After the third reading it was extended with its findings and run
-again.
+allows: omniManager stops, omniSupervisor ends during a start, Windows restarts, Linux ends, the
+disk is set back, omniGate's database is restored, an answer is lost, a call arrives late, omniGate
+stops halfway, a permit or deadline passes and a person decides. After the third reading it was
+extended with its findings and run again.
 
-- **The corrected rules held** in 31 combinations of one to three failures, about 10.2 million
+- **The corrected rules held** in 37 combinations of one to three failures, about 10.4 million
   situations, counted once for each combination. No attempt started twice, after it was closed or
   without its limits. No proof was wrong, no machine was stuck and no healthy machine counted as lost.
-- **All 14 versions that were wrong on purpose failed,** among them the state before findings 1 to 5 of
+- **All 15 versions that were wrong on purpose failed,** among them the state before findings 1 to 5 of
   the third reading and a service that starts without its journal marks.
-- **Seven rules have a second one behind them.** With only the first one taken out, the other held each time.
+- **Eight rules have a second one behind them.** With only the first one taken out, the other held each time.
 
-The program is a model of the rules and not of any code. It has one job, at most two attempts and one
-machine. It leaves out requests to stop, an operator's freeze, authority that ends, the offline limit,
-clocks that differ, results and everything about Windows, Linux and Docker. The tests in the task list
-still have to show all of that.
+The program is a model of the rules and not of any code. It has one job, at most two attempts and
+one machine. It leaves out requests to stop, the time to stop of a running command, an operator's
+freeze, authority that ends, the offline limit, clocks that differ, results and everything about
+Windows, Linux and Docker. The tests in the task list still have to show all of that.
 
 **Not covered by any reading.** The only real part that was run is Linux with Docker inside Windows,
 in the trial. The other claims about Windows were compared with documentation or known behavior
