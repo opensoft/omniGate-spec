@@ -74,7 +74,7 @@ content on unchanged. So it needs no second reader for messages. It ships as one
 runtime.
 
 **The name.** omniKeeper sets Linux up once and then keeps it running all the time. Earlier texts
-call it omniKeeper.
+call it the helper.
 
 This has a price. omniGate-code gets two new languages, each with its own folder, tools and checks.
 Rust's own library has no signatures, no JSON and no Windows services. The feature chooses a short
