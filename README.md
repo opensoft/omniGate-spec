@@ -26,6 +26,12 @@ code in one repository is reviewed identically.
 
 Topic: `xf-project-omnigate`.
 
+## Constitution
+
+The [constitution](constitution.md) holds the principles that bind every feature of omniGate.
+The owner ratifies it. This file is the shared copy of the one that Speckit reads from
+`.specify/memory/constitution.md` in a working checkout.
+
 ## Ring rules
 
 Read the [requirements](openspec/specs/ring-rules/spec.md) and the
