@@ -80,6 +80,26 @@ with one name in it.
 omniSupervisor's list is one file. It holds a digest of its attempts, so a damaged or missing one is
 noticed, and then nothing starts.
 
+## The fixed sandbox
+
+These values are in omniSupervisor's program. No order, permit or input can change one.
+
+| What | The container | Around all that the job's account runs |
+| --- | --- | --- |
+| Processor | 1 | 1.5 |
+| Memory | 512 MiB, no swap | 1,536 MiB, no swap |
+| Processes | 64 | 400 |
+| Output folder | 16 MiB and 1,024 files, a file system of its own | |
+| What the command prints | 2 files of 1 MB are kept. When it was more, the answer has no `attempt.log` | |
+
+The container has no network, no rights and a root folder that nobody can change. It sees three
+folders: `/in` and `/omni` to read, and `/out` to write. In `/omni` is the small program that waits,
+and the file that lets the command begin. Its account has a number that belongs to nobody in Linux.
+
+omniSupervisor compares every setting that the container engine shows. A setting that it does not
+know counts as a wrong one, unless it is empty. From Linux it reads the limits, the number of
+processes, the rights, the network and every folder of the container that waits.
+
 ## The set-up file of a machine
 
 One JSON file: `version`, `mode`, `run`, the `service` with its address and public key, the `machine`
