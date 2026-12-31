@@ -91,8 +91,9 @@ people who built it.
   minimum test list has service cases and the version passes them.
 - omniGate is built outside the factory up to v0.1.0. From the handover that follows it,
   codeXfactory builds maintenance and later versions.
-- The code is Python 3.12 on Linux. The service keeps its records in PostgreSQL, in tests and
-  in real use alike.
+- The service is Python 3.12 on Linux, and so is its test kit. The programs on a machine are
+  Rust, except omniKeeper, which keeps Linux running under Windows. omniKeeper is .NET 10.
+- The service keeps its records in PostgreSQL, in tests and in real use alike.
 
 ## How Work Is Done
 
@@ -119,4 +120,4 @@ people who built it.
 - `.specify/` is not under version control in this project. After each ratified amendment a
   copy of this file MUST be kept where the next workstation can get it.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-29 by Brett Heap | **Last Amended**: 2026-12-30
+**Version**: 1.1.0 | **Ratified**: 2026-12-29 by Brett Heap | **Last Amended**: 2026-12-31
