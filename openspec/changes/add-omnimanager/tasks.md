@@ -10,22 +10,23 @@
 
 ## 2. Try the unknown part first
 
-- [ ] 2.1 With the owner's yes for this one machine, make a throwaway Windows machine and start Linux in it with nobody signed in. Verify each of these, and delete the machine afterwards:
+- [x] 2.1 With the owner's yes for this one machine, make a throwaway Windows machine and start Linux in it with nobody signed in. Verify each of these, and delete the machine afterwards. See the [record](review/linux-trial.md).
   - Linux stays up for an hour without work and comes back after a restart of Windows
   - rootless Docker runs a container without a network and removes it again
   - each limit really holds: processors, memory, processes, time and output
   - the observer sees every start, also after a restart
   - no open network port belongs to our programs, and any port of Linux's own is written down
+- [ ] 2.2 With the owner's yes for one more throwaway machine, run Linux under a Windows service with an account that nobody can sign in with. Verify that Linux is ready after a restart, comes back when it ends and comes back when the service itself ends. Pause the machine for 10 minutes, and record what the clock of Windows, the clock of Linux and the counter show afterwards. If the service does not work, record that the helper runs as the start-up task of the trial.
 
 ## 3. Build
 
 - [ ] 3.1 Hand off to one Speckit feature that covers the parts below. Verify that its tests name every scenario here, and that its plan names the departure from principle VII of the constitution.
 - [ ] 3.2 Service: offer the combination test mode. Verify that every earlier test still passes, except the one that expects this mode to be refused, and that real work is still refused.
-- [ ] 3.3 Service: send the source, the named evidence, the cause of a refused choice, its time and its public key. Accept a failed result without an output, a proof that says what ended the command, a machine that is not fit, the end of the signed copy, the two journal marks and the report of a lost journal. Verify that a made-up machine that knows only what it was sent finishes a job, and that a lost answer with a new signed copy ends no job.
+- [ ] 3.3 Service: send the source, the named evidence, the cause of a refused choice, its time and its public key. Accept a failed result without an output, a proof that says what ended the command, a machine that is not fit, the end of the signed copy, the two journal marks and the report of a lost journal. Keep the journal marks outside the database, refuse to start without them, answer the report before a start by the rule on repeats, remember a "go on", and send the time to the millisecond. Verify that a made-up machine that knows only what it was sent finishes a job, and that a lost answer with a new signed copy ends no job.
 - [ ] 3.4 Service: publish the answers to machines with examples and exact bytes. Verify that a program in another language accepts them and refuses the changed ones.
 - [ ] 3.5 Test kit: serve a machine from outside, and lose answers and contact at a named step. Verify that the made-up machine passes the same tests through this way in.
-- [ ] 3.6 Slot tool: the six orders and its own list, and the observer beside Docker. Verify with no omniManager present that a second start, a late start and a start of a closed attempt are refused, that it stops the command by itself and that the slot is empty at the end.
-- [ ] 3.7 omniManager and helper, against stand-ins and a clock that the test controls. Verify that ending omniManager after each journal line, losing each answer and setting the disk back to each line never give a second start or a wrong proof.
+- [ ] 3.6 Slot tool: the six orders and its own list, and the observer beside Docker. Verify with no omniManager present that a second start, a late start and a start of a closed attempt are refused, that it stops the command by itself, that Docker never starts a container again, that a sandbox from before a new start of Linux is not used and that the slot is empty at the end. Verify that a Windows folder in Linux, a Windows program that starts and a try that shows nothing are each noticed. Verify each limit that root sets around the job's account, and that Docker itself still works inside them. These tests run by hand on an ordinary Linux machine with Docker, with stand-ins for what Linux gets from Windows.
+- [ ] 3.7 omniManager and helper, against stand-ins and a clock that the test controls. Verify that ending omniManager after each journal line, losing each answer and setting the disk back to each line never give a second start or a wrong proof. These tests run on Windows without Linux, and setting the disk back means putting earlier copies of the files in place.
 - [ ] 3.8 Broken versions. Verify that each one fails the test that it names.
 - [ ] 3.9 Describe the machine side in the README of omniGate-code. Verify that a reader can run its own tests from it.
 

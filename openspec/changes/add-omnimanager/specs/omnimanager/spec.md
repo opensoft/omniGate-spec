@@ -58,15 +58,15 @@ only.
 
 #### Scenario: A command is not known
 - **WHEN** a permit names a command digest that no command file on the machine has
-- **THEN** omniManager starts nothing, and returns the permit unused with its proof
+- **THEN** omniManager does not show the permit, starts nothing, and returns it unused with its proof
 
 ### Requirement: Only omniManager opens a connection
 
 omniManager SHALL open every connection itself, one call at a time, and only to the address in the
 set-up file. None of the three programs SHALL open a network port, offer a remote command or take an
 order from any other program on the machine or in the slot. omniManager SHALL accept only the helper
-on its channel into Linux, and the helper SHALL obey only a channel that belongs to omniManager's
-account.
+on its channel into Linux and SHALL refuse every program on another machine there. The helper SHALL
+obey only a channel that belongs to omniManager's account.
 
 #### Scenario: Someone looks for a way in
 - **WHEN** the open network ports of the test machine are listed with their owners
@@ -74,6 +74,10 @@ account.
 
 #### Scenario: Another program sends an order
 - **WHEN** a program under another account connects to omniManager's channel
+- **THEN** the connection is refused and nothing starts
+
+#### Scenario: Another machine tries the channel
+- **WHEN** a program on the test server tries to open omniManager's channel over the network, also with the name and password of an account of the test machine
 - **THEN** the connection is refused and nothing starts
 
 #### Scenario: Another program pretends to be omniManager
@@ -84,8 +88,9 @@ account.
 
 The machine side SHALL consist of omniManager, a Linux helper and the slot tool, each under its own
 account. omniManager SHALL be the only one that holds the machine's key, the set-up file and the
-journal. The helper SHALL keep Linux running while nobody is signed in and SHALL carry only the
-orders to prepare, start, extend, look, stop and empty. The slot tool SHALL know no other order and
+journal. The helper SHALL keep Linux running while nobody is signed in, SHALL start it again by itself
+when it ends and SHALL carry only the orders to prepare, start, extend, look, stop and empty. It SHALL
+pass each order on at most once. The slot tool SHALL know no other order and
 SHALL carry out one at a time. The account that runs a job SHALL have no rights over any of the three.
 
 #### Scenario: The helper looks for the key
@@ -96,12 +101,30 @@ SHALL carry out one at a time. The account that runs a job SHALL have no rights 
 - **WHEN** the test machine starts and nobody signs in
 - **THEN** Linux is ready within 5 minutes and stays ready for an hour without work, and omniManager asks for work
 
+#### Scenario: Linux ends while Windows keeps running
+- **WHEN** Linux is shut down, Windows keeps running and nobody does anything
+- **THEN** the helper has Linux ready again within 5 minutes, and omniManager asks for work again
+
 ### Requirement: omniManager takes work only when the machine is fit
 
 Before each request for work, omniManager SHALL check that its lease is current, the slot is empty,
 omniGate has confirmed the end of every earlier attempt, Linux and the slot tool answer, the journal
-can be written, enough disk is free and its clock differs by at most 2 seconds from the time at which
-omniGate's last answer left. When a check fails, the machine SHALL be not fit.
+can be written, enough disk is free and both clocks are right. When a check fails, the machine SHALL
+be not fit.
+
+omniManager SHALL judge its own clock by the last answer of omniGate that arrived within 1 second. The
+clock is right when the time in that answer is no more than 2 seconds before the call was sent and no
+more than 2 seconds after the answer arrived. A slower answer SHALL leave that judgment as it was, and
+before the first one after a start of omniManager the clock SHALL NOT count as right. The
+slot tool SHALL name Linux's time in each answer, and that clock is right when it differs from
+omniManager's by at most 2 seconds.
+
+Linux SHALL get no drive or folder of Windows and SHALL NOT be able to start a Windows program. After
+each start of Linux, before the next request for work and before it prepares anything, the slot tool
+SHALL look for such a folder. It SHALL then check the digest of a harmless Windows program and try to
+start it. Only the refusal that a machine gives when Windows programs are switched off SHALL count as
+right. After a folder, a start, another error or another digest, the machine SHALL be not fit. A
+setting or an entry in Linux SHALL NOT count in place of that try.
 
 omniManager SHALL report its health and its worker copies at least once a minute while omniGate can
 be reached. The limits of the machine SHALL come from the set-up file, and the free capacity from a
@@ -113,9 +136,21 @@ a newer one says otherwise. A report SHALL NOT guess.
 - **WHEN** Linux does not answer
 - **THEN** omniManager reports the machine as not fit with that reason, and asks for work again once Linux is back
 
+#### Scenario: Linux can reach into Windows
+- **WHEN** Linux is set up with a Windows folder in it, or so that it can start Windows programs, each in turn
+- **THEN** omniManager reports the machine as not fit with that reason and asks for no work
+
+#### Scenario: The try itself fails
+- **WHEN** the harmless Windows program is missing or was changed
+- **THEN** the machine is not fit, because nothing was shown
+
 #### Scenario: The clock is wrong
-- **WHEN** the machine's clock differs from omniGate's time by more than 2 seconds
-- **THEN** the machine is not fit, and no permit is shown until the clock is right
+- **WHEN** the clock of Windows or of Linux is set 5 seconds ahead or 5 seconds behind, each in turn
+- **THEN** the machine is not fit, and no permit is shown and no start is ordered until the clock is right
+
+#### Scenario: The clock is right and an answer is slow
+- **WHEN** an answer arrives 10 seconds after its call was sent and the machine's clock is right
+- **THEN** the machine stays fit, and with a wrong clock it stays not fit
 
 #### Scenario: Health during a job
 - **WHEN** a job runs for 5 minutes with contact
@@ -123,12 +158,13 @@ a newer one says otherwise. A report SHALL NOT guess.
 
 ### Requirement: A permit is checked before it is used
 
-omniManager SHALL fetch each permit from omniGate itself. Before it shows the permit, it SHALL
-check omniGate's signature, that the permit names this machine, lease, mode and test run and has
-not expired, that the class and level are ones that it offers, and that every need the permit marks
-as unused stays unused. It SHALL refuse an attempt number that is equal to or lower than the highest
-one in its journal for that job, except to go on with its own entry that has not started. A permit
-that fails a check SHALL start nothing.
+omniManager SHALL fetch each permit from omniGate itself. Before it shows the permit, it SHALL check
+omniGate's signature, that the permit names this machine, lease, mode and test run and has not
+expired, that the class and level are ones that it offers, that a command file on the machine has
+the digest of the command, and that every need the permit marks as unused stays unused. It SHALL
+refuse an attempt number that is equal to or lower than the highest one in its journal for that job,
+except to go on with its own entry that has not started. A permit that fails a check SHALL start
+nothing.
 
 #### Scenario: Somebody else signed the permit
 - **WHEN** a permit has a signature that omniGate's public key does not confirm
@@ -149,11 +185,13 @@ that fails a check SHALL start nothing.
 ### Requirement: The journal is written before the step
 
 omniManager SHALL create the journal once, when it accepts the set-up file. It SHALL write its
-intent, and SHALL have it on disk, before it shows a permit, before it orders a start and before it
-sends a proof. It SHALL also write down what omniGate has confirmed, the time at which it sent the
-last call that omniGate answered during a job and the end of the newest signed copy of the worker
-record. Entries SHALL only be added and never changed. An unfinished last line SHALL count as a step
-that was not taken, and omniManager SHALL cut it off before it writes the next one.
+intent before it shows a permit, before it orders a start and before it sends a proof. Every line
+SHALL be on the disk before any call that carries its journal mark and before the step that it
+announces. It SHALL also write down what omniGate has confirmed, the time at which it sent the last
+call that omniGate answered during a job and the end of the newest signed copy of the worker record.
+Entries SHALL only be added and never changed. Each line SHALL hold its time and a new one-time
+value, so no two lines have the same digest. An unfinished last line SHALL count as a step that was
+not taken, and omniManager SHALL cut it off before it writes the next one.
 
 When omniGate asks for the journal, omniManager SHALL send for each attempt the steps that were
 taken and the proof of its end.
@@ -161,6 +199,10 @@ taken and the proof of its end.
 #### Scenario: The power fails while a line is written
 - **WHEN** the machine stops in the middle of the journal's last line and starts again
 - **THEN** omniManager treats that step as not taken and goes on from the line before it
+
+#### Scenario: The power fails right after a call
+- **WHEN** the power fails right after omniGate accepted a call, at each kind of line in turn
+- **THEN** the journal still holds the line of that call after the restart, and the machine does not count as set back
 
 #### Scenario: omniGate was restored
 - **WHEN** omniGate asks for the journal after a recovery
@@ -184,12 +226,20 @@ and SHALL NOT take over omniGate's journal mark. In this version a loss is final
 replaced.
 
 #### Scenario: The machine is set back to the middle of an attempt
-- **WHEN** the disk of the test machine is restored to a moment after the input was received and before the start, although the command has run since
+- **WHEN** the disk of the test machine is restored to a moment between the received input and the line that says that it is about to start, although the command has run since
 - **THEN** omniManager reports a lost journal, starts nothing and claims nothing about that attempt
 
 #### Scenario: Nobody heard of the start before the machine was set back
-- **WHEN** the command has started, contact is lost before the start is reported, and the disk is then restored to a moment before the start
+- **WHEN** the command has started, contact is lost before the start is reported, and the disk is then restored to any moment before the line that says that it is about to start
 - **THEN** omniManager reports a lost journal, and the command does not start a second time
+
+#### Scenario: The machine is set back to just before the start
+- **WHEN** the command has started, contact is lost before the start is reported, and the disk is then restored to a moment between the line that says that it is about to start and the start
+- **THEN** the journal fits omniGate's journal mark, omniManager orders no start, and its proof says that the command may have run
+
+#### Scenario: omniGate's database is set back too
+- **WHEN** the command has run, and both omniGate's database and the machine's disk are then restored to a moment right after the redemption
+- **THEN** omniManager reports a lost journal, because omniGate keeps the journal mark outside its database
 
 #### Scenario: The machine is set back to before an attempt
 - **WHEN** the disk is restored to a moment before the machine showed the permit of an attempt
@@ -217,11 +267,11 @@ omniManager SHALL choose one worker copy from its set-up file that has the profi
 does no other work, and the executor from that file. It SHALL show the choice with the permit, a new
 one-time value and a fresh proof of the machine. While omniGate says to ask again, it SHALL repeat
 the same choice and the same one-time value with a new proof. When omniGate refuses the choice
-because of the choice itself, omniManager MAY show another fitting copy with a new one-time value,
-until three choices or the lower number that omniGate allows have been refused for that cause. When
-the refusal had another cause, it SHALL show the same copy again with a new one-time value until the
-permit expires. When no copy or no choice is left, it SHALL return the permit with its proof that
-the work never started.
+because of the choice itself, omniManager MAY show another fitting copy with a new one-time value.
+After the first choice of an attempt it MAY show at most three more, or fewer when omniGate allows
+fewer. When the refusal had another cause, it SHALL show the same copy again with a new one-time
+value until the permit expires. When no copy or no choice is left, it SHALL return the permit with
+its proof that the work never started.
 
 It SHALL act on no input before omniGate has said to start. Once it has closed an attempt, it SHALL
 refuse any input that still arrives for it.
@@ -235,8 +285,8 @@ refuse any input that still arrives for it.
 - **THEN** omniManager closes the attempt in its journal and returns the permit unused
 
 #### Scenario: The choices are used up
-- **WHEN** omniGate has refused three choices for one permit because of the choice itself, and a fourth copy would fit
-- **THEN** omniManager shows no fourth choice and returns the permit unused with its proof
+- **WHEN** omniGate has refused four choices for one permit because of the choice itself, and a fifth copy would fit
+- **THEN** omniManager shows no fifth choice and returns the permit unused with its proof
 
 #### Scenario: Launches are frozen for a moment
 - **WHEN** omniGate refuses the only fitting copy because launches are frozen, and the freeze ends before the permit expires
@@ -256,8 +306,8 @@ omniManager SHALL compare the digests of the input, the work order and the comma
 before it orders a start. When one differs, it SHALL start nothing, SHALL close the attempt in its
 journal and SHALL report that it received the input. It SHALL keep input in memory only, until the
 journal says that the input was received. Input that is lost from memory before that counts as not
-received. This version SHALL accept text input of at most 1,000,000
-characters. The input SHALL reach the command as files that it can read and cannot change.
+received. This version SHALL accept text input of at most 1,000,000 characters, counted as Unicode
+code points. The input SHALL reach the command as files that it can read and cannot change.
 
 #### Scenario: The input was changed
 - **WHEN** the input that arrives has another digest than the permit names
@@ -273,19 +323,32 @@ characters. The input SHALL reach the command as files that it can read and cann
 
 ### Requirement: One attempt starts at most once
 
-omniManager SHALL write to the journal that it is about to start. It SHALL then make a health report
-that carries this journal mark, and SHALL give the order only after omniGate has accepted it and said
-to go on. It SHALL order no start after the start deadline in the permit. After any interruption it
-SHALL NOT order a start for an attempt that the journal says it was about to start. For an earlier
-attempt it SHALL first show the same permit with the same choice and one-time value again, and SHALL
-go on only with what that answer brings. When the permit has expired, it SHALL close the attempt and
-send its proof. It SHALL report the start once the
-container runs, and SHALL repeat that report until omniGate has confirmed it.
+Before omniManager writes to the journal that it is about to start, it SHALL check that both clocks
+are right and that Linux has not started again since the sandbox was prepared. When Linux has, it
+SHALL have the sandbox prepared again. It SHALL then write that line and make a health report that
+names this attempt and carries this journal mark, and SHALL give the order only after omniGate has
+accepted it and said to go on with this attempt. It SHALL give that order at most once for each
+attempt. An error or a missing answer to it SHALL count as an interruption. A refusal by the slot
+tool SHALL NOT, and the attempt then closes with what the slot tool shows. It SHALL order no start
+after the start deadline in the permit.
 
-The slot tool SHALL keep its own list of attempts and SHALL write an attempt down before it starts
-it. An order to start SHALL name the start deadline. An order to stop or to empty SHALL close the
-attempt in that list for good. The slot tool SHALL refuse to start an attempt that is already in its
-list, is closed or is past its start deadline.
+After any interruption omniManager SHALL NOT order a start for an attempt that the journal says it
+was about to start. For an earlier attempt it SHALL first show the same permit with the same choice
+and one-time value again, and SHALL go on only with what that answer brings. When the permit has
+expired, it SHALL close the attempt and send its proof. It SHALL report the start once the container
+runs, and SHALL repeat that report until omniGate has confirmed it.
+
+The slot tool SHALL keep its own list of attempts, and the line for a start SHALL be on the disk
+before the start. An order to start SHALL name the start deadline. An order to stop or to empty SHALL
+close the attempt in that list for good, whether or not the list has it. The slot tool SHALL refuse
+to start an attempt when any of these is true:
+
+- its list shows that attempt as started or closed
+- the container engine shows that a container of that attempt has run
+- the start deadline has passed
+- Linux has started again since the sandbox was prepared, because the limits and the check for Windows folders and programs belong to one start of Linux
+
+For a closed attempt it SHALL carry out no order except look, stop and empty.
 
 #### Scenario: omniManager is stopped at any step
 - **WHEN** omniManager is ended by force after each journal line in turn and starts again
@@ -293,7 +356,27 @@ list, is closed or is past its start deadline.
 
 #### Scenario: Windows restarts during the job
 - **WHEN** the test machine restarts while the command runs
-- **THEN** the command is not started again, the slot is emptied and omniGate gets the proof that the work ended
+- **THEN** the command is not started again, the slot is emptied, and omniGate gets the proof that the work ended and no result
+
+#### Scenario: Linux ends during the job
+- **WHEN** Linux is shut down while the command runs, and the helper starts it again
+- **THEN** neither the slot tool nor the container engine starts the command again, the slot is emptied, and omniGate gets the proof that the work ended and no result
+
+#### Scenario: The order to start gets no answer
+- **WHEN** Linux ends right after the slot tool started the command and before its answer reaches omniManager
+- **THEN** omniManager gives no second order, the command is not started again, and the proof does not say that it never ran
+
+#### Scenario: Linux starts again before the line
+- **WHEN** Linux ends after the sandbox was prepared, and is back before the journal says that omniManager is about to start
+- **THEN** the sandbox is prepared again, and the job runs
+
+#### Scenario: Linux starts again before the order
+- **WHEN** Linux ends after that line was written, and is back before omniManager gives the order to start
+- **THEN** the slot tool refuses the order, no container starts, the attempt closes, and its proof says that the command did not run
+
+#### Scenario: omniGate stops the job just before the start
+- **WHEN** the answer to the report before the start says to stop, or does not name this attempt
+- **THEN** omniManager gives no order to start, closes the attempt, and its proof says that the command did not run
 
 #### Scenario: Only omniManager restarts
 - **WHEN** omniManager restarts while the command keeps running, or after it has finished
@@ -311,18 +394,20 @@ list, is closed or is past its start deadline.
 
 Each command SHALL run in a new container with one fixed set of limits. The container SHALL have no
 network, no administrator rights, no Windows files, no container engine socket and no writable part
-except one output folder of limited size. It SHALL have limits on processors, memory, number of
-processes, run time and output. The slot tool SHALL set these limits from outside the job's account.
-Before the command begins, it SHALL read the container's settings back from the engine and the
-limits back from Linux itself, and SHALL start nothing when one differs. The image SHALL be on the
-machine already and SHALL be named by its digest. A setting of the sandbox SHALL NOT come from the
-permit, the input or omniGate.
+except one output folder of limited size. The container engine SHALL NOT be told to start it again
+by itself. It SHALL have limits on processors, memory, number of processes, run time and output. The
+slot tool SHALL have the container engine set them for the container. As root it SHALL also set
+limits on processors, memory and number of processes around everything that the job's account runs.
+Before the command begins, it SHALL read the container's settings back from the engine and both
+kinds of limits back from Linux itself, and SHALL start nothing when one differs. The image SHALL be
+on the machine already and SHALL be named by its digest. A setting of the sandbox SHALL NOT come
+from the permit, the input or omniGate.
 
 These limits SHALL NOT count as escape test evidence. In a combination test that evidence is made
 up, and the input is too. A real machine still needs a set of limits that has passed those tests.
 
 #### Scenario: A setting differs
-- **WHEN** the engine or Linux shows a network, a right, a folder or a limit that the fixed set does not have
+- **WHEN** the engine or Linux shows a network, a right, a folder, an automatic restart or a limit that the fixed set does not have
 - **THEN** the command does not begin, and the attempt closes with the reason
 
 #### Scenario: The command looks around
@@ -337,9 +422,12 @@ up, and the input is too. A real machine still needs a set of limits that has pa
 
 omniManager SHALL stop the command at the earliest of these: an order from omniGate to stop, the run
 deadline, the end of the lease, the end of the signed copy of the worker record, or the offline
-limit, counted from the moment when omniManager sent the last call that omniGate answered. A restart
-of omniManager SHALL NOT begin any of these again. It SHALL measure time with a clock that keeps
-counting while the machine sleeps, and SHALL check every limit on waking before anything else.
+limit, counted from the moment when omniManager sent the last call that omniGate answered. A call
+that omniGate did not carry out because of its journal marks SHALL NOT count. A restart of
+omniManager SHALL NOT begin any of these again, so it SHALL write each one down as a time in UTC.
+While it runs, it SHALL also measure them with a counter that nobody can set. Whichever ends first
+SHALL count. It SHALL check every limit before each call and each order, and at once when the
+machine wakes, because a machine that was paused may not notice it.
 
 omniManager SHALL give the slot tool the earliest of these times with the start. It SHALL extend that
 time only after an answer from omniGate, and never beyond the run deadline. The slot tool SHALL stop
@@ -374,16 +462,23 @@ the command at that time by itself.
 - **THEN** the slot tool stops the command at the last time that it was given
 
 #### Scenario: The machine sleeps past a limit
-- **WHEN** the clock shows on waking that the offline limit has passed
+- **WHEN** the test machine is paused by its host during a job and goes on after the offline limit has passed
 - **THEN** the command is stopped before omniManager makes any call
 
 ### Requirement: The end is proven and not claimed
 
 omniManager SHALL send a proof that the work ended only after the slot tool has closed the attempt
-in its list and omniManager has closed it in the journal. The proof SHALL say that nothing remains
-only after the slot tool has removed the container and its files and has then looked and found none
-left. Otherwise the proof SHALL say that something may remain, and the machine SHALL be not fit. Once
-the slot is empty, omniManager SHALL send a second proof that says so.
+in its list and omniManager has closed it in the journal. It SHALL write the proof from the slot
+tool's answer to the order that closed the attempt.
+
+The proof SHALL say whether the command ran, did not run or may have run. After an interruption of
+an attempt that the journal says it was about to start, omniManager SHALL say that the command may
+have run, unless the slot tool shows that it ran. It SHALL say the same when omniGate answers that
+it had already said to go on with an attempt whose start this journal does not know. The proof SHALL
+say that nothing remains only after the slot tool has removed the container and its files and has
+then looked and found none left. Otherwise the proof SHALL say that something may remain, and the
+machine SHALL be not fit. Once the slot is empty, omniManager SHALL send a second proof that says
+so.
 
 omniManager SHALL store the result on its own disk before the slot is emptied, and SHALL delete it
 once omniGate has confirmed it. It SHALL repeat a result or a proof until then, also after a restart.
@@ -419,14 +514,18 @@ output, the exit code and the named evidence. It SHALL carry the measured time, 
 memory. omniManager SHALL take the first part from the permit and omniGate's answer. It SHALL leave
 out a value that it could not measure and SHALL NOT fill it in.
 
-omniManager SHALL send a result only when the command ended by itself, as a success or a failure. When
-a limit, an order to stop, lost contact or a restart ended it, the run has no outcome. omniManager
-SHALL then send no result, and its proof SHALL say what ended the command and carry the measured use.
+omniManager SHALL send a result only when the command ended by itself, as a success or a failure.
+When a time limit, the memory limit, an order to stop, lost contact or the end of Linux or Windows
+ended it, the run has no outcome, whatever exit code the container engine names. The memory limit
+has ended a command once it has ended any process under the job's account. omniManager SHALL then
+send no result, and its proof SHALL say what ended the command and carry the measured use. The
+limits on processors, on the number of processes and on output only slow the command or refuse it
+something. What the command does then SHALL count as its own outcome.
 
 omniManager SHALL take only one ordinary text file from the slot as the output, of at most 1,000,000
-characters and small enough for one message to omniGate. When there is none, the result SHALL say
-that the command failed and why, and SHALL carry no output. The output and the log SHALL stay out of
-omniManager's own log.
+characters, counted as Unicode code points, and small enough for one message to omniGate. When there
+is none, the result SHALL say that the command failed and why, and SHALL carry no output. The output
+and the log SHALL stay out of omniManager's own log.
 
 #### Scenario: Memory was not measured
 - **WHEN** Linux gives no value for memory
@@ -435,6 +534,14 @@ omniManager's own log.
 #### Scenario: A time limit ends the command
 - **WHEN** the command is stopped at its run time or at any limit of the attempt, and has already written an output file
 - **THEN** omniManager sends no result and keeps nothing of the output, and its proof names that limit
+
+#### Scenario: The memory limit ends one process
+- **WHEN** the memory limit ends one process of the command, and the command itself then ends with an exit code
+- **THEN** omniManager sends no result, and its proof names the memory limit
+
+#### Scenario: The command may start no more processes
+- **WHEN** the limit on processes refuses the command a new process, and the command then ends with an exit code that is not zero
+- **THEN** omniManager reports the result with that exit code
 
 #### Scenario: The command fails by itself
 - **WHEN** the command ends with an exit code that is not zero and leaves a usable output file
@@ -450,7 +557,8 @@ omniManager SHALL first pass its own tests with a stand-in for omniGate and a st
 tool, from a public checkout, with no key and no outside connection. It SHALL then pass the
 combination test: the real omniGate service, the real omniManager and the real slot tool on a test
 machine. The network of that test SHALL reach nothing except its own machines. An observer that
-omniManager cannot influence SHALL count each start, from the container engine's own events. A test
+omniManager cannot influence SHALL count each start, from the container engine's own events, and SHALL
+have each one on the disk at once. A test
 that is skipped or gives no result SHALL count as failed. The tests SHALL have deliberately broken
 versions, and each SHALL name the test that must notice it.
 

@@ -1,7 +1,8 @@
 # Decisions on this change
 
-Brett Heap answered all five [questions](../design.md#answered-questions) on December 30, 2026 and took
-the suggested answer to each. The [independent review](independent-review.md) raised the fifth one.
+Brett Heap answered all five [questions](../design.md#answered-questions) on December 30, 2026 and
+took the suggested answer to each. The [independent review](independent-review.md) raised the fifth
+one.
 
 | # | Question | Answer |
 | --- | --- | --- |
@@ -12,7 +13,9 @@ the suggested answer to each. The [independent review](independent-review.md) ra
 | 5 | May this test run by hand, before codeXfactory's QA Framework can run it? | Yes, for this version. It moves there when the framework can run omniGate's tests |
 
 Answer 5 is the owner's word that the constitution asks for when a change departs from it. It covers
-principle VII, and only for the combination test of this version.
+principle VII, and only for the combination test of this version. The third review found two more
+parts that run by hand. The [design](../design.md#11-name-every-difference-from-the-drafts) names
+them, and the owner agrees to them only by ratifying the change.
 
 **These answers do not ratify the change.** They allow no code, no machine and no pull request yet. A
 ratification names the exact revision and comes after the independent review.
