@@ -65,6 +65,7 @@ omniGate-code
 ├── CHANGES.md                     names each change that breaks a published example
 └── machine/
     ├── Cargo.toml                 one workspace for the Rust programs
+    ├── formats/                   the six orders, their answers and omniSupervisor's list
     ├── messages/                  shared: exact bytes, digests, signatures, formats
     ├── manager/                   omniManager
     ├── supervisor/                omniSupervisor. What sets a limit in Linux is a part of its own
@@ -82,7 +83,7 @@ omniGate-code
 4. **Then omniSupervisor, omniManager and omniKeeper,** each against stand-ins.
 5. **Then the broken versions, the README and the combination test.**
 
-## How two rules are read here
+## How three rules are read here
 
 - **A machine whose journal was lost and that an operator then put back.** The ratified rules let the
   operator do that, and the service keeps the journal mark that it has. The machine's new journal
@@ -92,6 +93,11 @@ omniGate-code
 - **"The same newest journal mark" before a start.** The journal marks stay out of the database. The
   attempt keeps only a digest of the mark together with the job and the number, which is enough to
   tell the same report from another one.
+- **"Before the command begins, it reads the limits back from Linux."** Linux has the limits of a
+  container only while the container runs. So the container starts with a small program of ours that
+  waits. omniSupervisor reads the limits, and only then lets the command begin. When a limit differs
+  or an order to stop came in between, the command never begins, and the answer says that it did not
+  run. The container engine's events still show one start of the container.
 
 ## Who builds what
 

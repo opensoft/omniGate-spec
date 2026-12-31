@@ -41,7 +41,7 @@ task of the change that it belongs to.
 
 - [x] T014 [O] With the owner's yes, install Rust and set up the workspace with pinned libraries, checks on GitHub and one file for each program — files: `machine/Cargo.toml`, `machine/Cargo.lock`, `machine/rust-toolchain.toml`, `.github/workflows/standalone.yml` — verify: `cargo test --locked --workspace` in `machine/` (3.1)
 - [x] T015 [O] Read and write exact bytes, digests and signatures, and pass every published example — files: `machine/messages/` — verify: `cargo test --locked -p messages` (3.4)
-- [ ] T016 [O] omniSupervisor: its list, its six orders and its refusals, with a stand-in for Docker — files: `machine/supervisor/` — verify: `cargo test --locked -p supervisor` (3.6)
+- [x] T016 [O] omniSupervisor: its list, its six orders and its refusals, with a stand-in for Docker — files: `machine/supervisor/` — verify: `cargo test --locked -p supervisor` (3.6)
 - [ ] T017 [O] omniSupervisor: the limits in Linux and in the container, set and read back — files: `machine/supervisor/` — verify: by hand on a Linux machine with Docker, with the result file (3.6)
 - [ ] T018 [O] omniSupervisor: measure, stop at the time and come back after an end or a freeze — files: `machine/supervisor/` — verify: as T017 (3.6)
 - [ ] T019 [O] omniSupervisor: notice a Windows folder, a Windows program that starts and a try that shows nothing — files: `machine/supervisor/` — verify: as T017 (3.6)

@@ -51,6 +51,35 @@ what the service has: a digest, `null` or the word `lost`. Nothing else happens 
 | every record | `mode` | The mode of this test. A database holds one mode only |
 | The state folder | `journals/<machine>.json` | The newest journal mark, or the word `lost`. Never in the database |
 
+## The orders to omniSupervisor
+
+Their formats are in `machine/formats/`, because omniGate never sees them. An order is one object
+with one name in it.
+
+| Order | Carries | Done means |
+| --- | --- | --- |
+| `prepare` | The attempt, the command file, the text of each input | The container is there, and its settings were read back |
+| `start` | The attempt, the start deadline, the time to stop | The engine shows that the command began |
+| `extend` | The attempt, a later time to stop | The new time is on the disk |
+| `look` | An attempt or none | The answer says what is there now |
+| `stop` | The attempt | It is closed for good, and nothing of it runs |
+| `empty` | The attempt | The same, and a look found nothing left of it |
+
+| Field of the answer | Meaning |
+| --- | --- |
+| `class` | `done`, `refused` when no command began because of the order, or `failed` when something went wrong on the way |
+| `reason` | For people, when the order was not done |
+| `time`, `linux` | The time of Linux, and a name for this start of Linux |
+| `not_fit` | What speaks against work here. Empty when nothing does |
+| `attempt.state` | `not known`, `preparing`, `prepared`, `started` or `closed` |
+| `attempt.command` | `ran`, `did not run` or `may have run` |
+| `attempt.end` | What ended the command, and its exit code. Only `the command itself` is an outcome |
+| `attempt.output`, `attempt.log` | In the answer to `look`, once the command ended by itself |
+| `slot` | Whether a look found the slot empty, and what is left. In the answers to `look` and `empty` |
+
+omniSupervisor's list is one file. It holds a digest of its attempts, so a damaged or missing one is
+noticed, and then nothing starts.
+
 ## The set-up file of a machine
 
 One JSON file: `version`, `mode`, `run`, the `service` with its address and public key, the `machine`
