@@ -126,8 +126,33 @@ orders. Each gives a sign of life, and an order gives one with every step. When 
 Linux starts it again after 1 second, however often that happens. It takes the first order only after
 it has compared its list, the container engine and the time to stop.
 
-Right after an installation, an operator has the empty list made once. A machine whose list is gone
-never gets a new one by itself, because that would allow a second start.
+Right after an installation, an operator has the empty list made once, and names a harmless Windows
+program. A machine whose list is gone never gets a new one by itself, because that would allow a
+second start.
+
+## The look for Windows
+
+| What | How often | What makes the machine unfit |
+| --- | --- | --- |
+| Folders and drives of Windows | Once a second | Any mount of the kinds `9p`, `drvfs`, `virtiofs`, `cifs`, `smb3`, `ntfs` or `ntfs3` |
+| The harmless Windows program | Once for each start of Linux | Everything except the known refusal, and also that nobody has tried yet |
+
+The known refusal is the one that the [trial](../../openspec/changes/add-omnimanager/review/linux-trial.md)
+measured: the try ends with code 1, prints nothing, and Linux says `UtilAcceptVsock` and
+`accept4 failed 110`. When another version of Windows Subsystem for Linux says something else, the
+machine is unfit until that text was tried and added.
+
+## The observer's file
+
+omniObserver writes one JSON line for each event to `/var/lib/omniobserver/starts`, and reads the
+next event only when the line is on the disk.
+
+| `event` | Meaning |
+| --- | --- |
+| `start` | A container started: `time_nano`, `container`, and `job` and `number` when it has them |
+| `watching` | The observer follows the container engine from now on. `whole` is false when the engine may have forgotten a start since the last line |
+| `away` | The engine or the connection ended |
+| `not readable` | The engine said something that is no start of a container |
 
 ## The set-up file of a machine
 
