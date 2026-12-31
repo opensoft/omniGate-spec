@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-30
+origin:
+  kind: ad_hoc
+  id: omniGate:adhoc:2026-12-30-add-installer
+  reason: >-
+    Brett Heap asked for stage 3 of the omniGate roadmap to start: a client can
+    install omniGate from a release, finished when a clean install, an upgrade
+    and a rollback each pass.
+  proposed_by: Claude at Brett Heap's request
+  proposed_on: '2026-12-30'
