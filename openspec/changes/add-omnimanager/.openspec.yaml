@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-30
+origin:
+  kind: ad_hoc
+  id: omniGate:adhoc:2026-12-30-add-omnimanager
+  reason: >-
+    Brett Heap asked for the first small version of omniManager, the program that
+    runs a job on a machine, so that omniGate can be tested with a real machine side.
+  proposed_by: Claude at Brett Heap's request
+  proposed_on: '2026-12-30'
