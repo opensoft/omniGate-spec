@@ -74,6 +74,7 @@ with one name in it.
 | `attempt.state` | `not known`, `preparing`, `prepared`, `started` or `closed` |
 | `attempt.command` | `ran`, `did not run` or `may have run` |
 | `attempt.end` | What ended the command, and its exit code. Only `the command itself` is an outcome |
+| `attempt.used` | What the command used, once it ran. See below |
 | `attempt.output`, `attempt.log` | In the answer to `look`, once the command ended by itself |
 | `slot` | Whether a look found the slot empty, and what is left. In the answers to `look` and `empty` |
 
@@ -99,6 +100,34 @@ and the file that lets the command begin. Its account has a number that belongs 
 omniSupervisor compares every setting that the container engine shows. A setting that it does not
 know counts as a wrong one, unless it is empty. From Linux it reads the limits, the number of
 processes, the rights, the network and every folder of the container that waits.
+
+## What omniSupervisor measures
+
+Once a second it reads processor time, memory, the number of processes and the size of the output
+from Linux. This never asks the container engine, so an engine that hangs delays neither a look nor
+the stop at the time to stop. Each look is one line in the file `used` beside the files of the
+attempt. So the values outlive omniSupervisor, and a gap in the record can be seen.
+
+| Field of `attempt.used` | Meaning |
+| --- | --- |
+| `ms` | From the moment when the command was let go to its end, as the container engine names it. Missing after an end of Linux |
+| `newest` | The values of the last look, and its time |
+| `highest` | The highest values so far. For all but the output, Linux itself keeps them |
+| `partly` | The highest values that cover only a part of the run, because nobody looked for more than 2 seconds |
+
+A value that Linux does not show is missing. When the container is removed, these values move to the
+list.
+
+## omniSupervisor as a service
+
+It has a part that measures, a part that looks at the container engine, and a part that takes
+orders. Each gives a sign of life, and an order gives one with every step. When a part gives none for
+30 seconds, omniSupervisor ends itself. When omniSupervisor as a whole gives none, Linux ends it.
+Linux starts it again after 1 second, however often that happens. It takes the first order only after
+it has compared its list, the container engine and the time to stop.
+
+Right after an installation, an operator has the empty list made once. A machine whose list is gone
+never gets a new one by itself, because that would allow a second start.
 
 ## The set-up file of a machine
 
