@@ -102,17 +102,20 @@ start and none of these faults. Nobody but the author has read the corrections t
 
 [Decision 8](../design.md#8-prove-it-with-counted-tests) lists 56 cases and what must be seen in each.
 When the tests were [offered to openXfactory](https://github.com/opensoft/openXfactory/pull/1427), after the merge, four cases
-turned out to have a test that shows less than this list asks. Every one of the 167 scenarios has a
-test, but the list of cases is a separate one. No fault of the service is known from this.
+turned out to have a test that showed less than this list asks. Every one of the 167 scenarios has a
+test, but the list of cases is a separate one.
 
-| Case | What its test does not show |
+| Case | What its test did not show |
 | --- | --- |
-| One approved job under two operation IDs | The one start. The test ends before anything starts. |
+| One approved job under two operation IDs | The one start. The test ended before anything started. |
 | Two jobs for the last place | The same |
 | A normal job on a machine with three copies of one worker | The same |
-| The same, but the machine has not closed the attempt, and the answer then arrives late | The late answer. It never arrives in the test. |
+| The same, but the machine has not closed the attempt, and the answer then arrives late | The late answer. It never arrived in the test. |
 
-The four tests still have to be completed in omniGate-code.
+The four tests were completed on December 30, 2026 in
+[code 6](https://github.com/opensoft/omniGate-code/pull/6). Each now shows its one start, and the
+service passed them without a change. The author also broke the service on purpose in seven ways that
+the old tests did not notice. The new tests notice each of them.
 
 ## Left as it is
 

@@ -50,8 +50,6 @@ Still open:
 - Follow the source rules when they are ratified, and adopt the shared formats and stand-ins when
   openXfactory publishes them. These are tasks 4.1 and 4.2 of the
   [change](openspec/changes/archive/2026-12-30-add-standalone-service/tasks.md).
-- Complete [four tests](openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md#four-tests-that-show-too-little)
-  that show less than the ratified list of cases asks.
 - Have someone other than the author read the
   [last corrections](openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md#third-review-the-corrections-themselves)
   of the code.
