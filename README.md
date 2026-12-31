@@ -51,5 +51,5 @@ Still open:
   openXfactory publishes them. These are tasks 4.1 and 4.2 of the
   [change](openspec/changes/archive/2026-12-30-add-standalone-service/tasks.md).
 - Have someone other than the author read the
-  [last corrections](openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md#third-review-the-corrections-themselves)
+  [last corrections](openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md#fourth-and-fifth-review-the-corrections-to-r1-to-r10)
   of the code.

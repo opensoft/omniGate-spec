@@ -2,7 +2,7 @@
 
 Status: record
 
-Three separate AI reviewers read the code. The first two compared it with the
+Five separate AI reviewers read the code. The first two compared it with the
 [ratified requirements](../specs/omnigate-service/spec.md). One read the path from a submission to
 the release of the input. The other read what follows: ends, stops, results and recovery. Both began
 at commit [`b3ec178`](https://github.com/opensoft/omniGate-code/commit/b3ec178). A small change to
@@ -90,13 +90,36 @@ new faults of the corrections. All were accepted.
 | R4 | A journal that came later used up an approval that was really new. | Approvals from before the recovery are asked for once, right after the first comparison. |
 | R5 | A stop was never confirmed when the machine proved the end after an operator's check, or when another machine lost its journal later. | Both cases are confirmed. |
 | R6 | One answer could tell a machine to stop and to go on with the same attempt. | It gets one order for one attempt. |
-| R7 | A restore that the last look of an answer noticed did not hold back the input. | The input does not leave. |
+| R7 | A restore that the last look of an answer noticed did not hold back the input. | The input does not leave. This missed one case, see R12. |
 | R8 | A list of needs in the wrong form made the service fail. | It is refused. A test now tries about 470 odd forms of a request. |
 | R9 | A returned job was not offered again after a late sign-out was signed in. | It is. |
 | R10 | A stop from a freeze was dropped when the caller repeated its first request, so the job could run. The reviewer called this a question of reading. | Such a job is refused by name. The text says that no attempt follows a recorded stop. |
 
 The reviewer's scripts and its random runs were repeated on the corrected code. They showed no second
-start and none of these faults. Nobody but the author has read the corrections to R1 to R10.
+start and none of these faults.
+
+## Fourth and fifth review: the corrections to R1 to R10
+
+Two more reviewers read what the third review had changed, from `528d154` to
+[`a89e3c6`](https://github.com/opensoft/omniGate-code/commit/a89e3c6). They worked separately, and each
+missed a fault that the other proved. All three findings were accepted.
+
+- The fourth reviewer read the changes, ran the whole suite and tried R3, R4 and R8 with tests of its
+  own. It found R11.
+- The fifth reviewer undid each correction in a copy of the code, and a test for that correction then
+  failed. About 700 random runs showed no second start. They also noticed few of the versions that were
+  broken on purpose, so they say little about other faults. It found R12 and R13.
+
+| Point | What was wrong | What changed |
+| --- | --- | --- |
+| R11 | After a recovery, any refusal by the approval service counted as "this job has no approval". An approval that lost work had used then counted as new, and the job started again under it. The code did this before the third review too. | Only one exact answer says that a job has no approval. After any other refusal the service asks again, and only that job waits. |
+| R12 | The input still left when another request noticed the restore first. No second start followed. | Every read of one request or one step belongs to one recovery too, and not only every change. |
+| R13 | A part that called an address under its own name, where it has no operations, made the service fail. The last corrections had caused this. | The call is refused. |
+
+The author corrected R11 in [code 7](https://github.com/opensoft/omniGate-code/pull/7), and R12 and R13
+in [code 8](https://github.com/opensoft/omniGate-code/pull/8). The tests for these corrections fail on
+the code before them. The fifth reviewer also showed that the test of R7 proved less than it said, so
+code 8 replaces it. Nobody but the author has read the corrections to R11 to R13.
 
 ## Four tests that show too little
 
@@ -131,3 +154,7 @@ of them allows a second start.
 - A machine's journal does not say since when it exists. A shortened journal looks complete.
 - Each answer to a machine first asks the other parts about each of its attempts, as the text asks. A
   slow part makes these answers slow.
+- A machine that shows a used permit again while its job runs is told to stop. The answer to its health
+  report says to go on.
+- A stop that is requested during a recovery, for a job that the comparison never finds, stays in force.
+  The same caller cannot submit that job later.
