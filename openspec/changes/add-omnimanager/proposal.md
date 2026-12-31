@@ -1,6 +1,7 @@
 # Add omniManager, for combination tests only
 
-Status: draft. Not ratified.
+Status: ratified
+Ratified: 2026-12-31 by Brett Heap at `c3cc17bc`. See the [record](review/ratification.md).
 
 ## Why
 
@@ -14,9 +15,9 @@ That can be shown with one fixed command, without GitHub, keys, agents or real i
 
 ## What Changes
 
-- **Add omniManager to omniGate-code.** It is a Windows service that decides and answers to omniGate. A
-  small helper keeps Linux running. **omniSupervisor**, a service inside Linux, runs one command at a
-  time in a fixed container and watches it.
+- **Add omniManager to omniGate-code.** It is a Windows service that decides and answers to
+  omniGate. **omniKeeper**, a small program in Windows, keeps Linux running. **omniSupervisor**, a
+  service inside Linux, runs one command at a time in a fixed container and watches it.
 - **Start it in one mode only, the combination test.** It runs on a throwaway test machine and
   refuses to start on a machine that an organization manages.
 - **Let the omniGate service start for a combination test.** Today it offers the standalone test only.
@@ -31,7 +32,7 @@ That can be shown with one fixed command, without GitHub, keys, agents or real i
   so either.
 - **Let the test kit serve a machine from outside,** with its own identity, and lose answers or cut
   contact at a named step.
-- **Allow Rust and .NET for the machine side.** omniManager and omniSupervisor are Rust, and the helper is
+- **Allow Rust and .NET for the machine side.** omniManager and omniSupervisor are Rust, and omniKeeper is
   .NET 10. The constitution names Python on Linux for all code today.
 
 ## Not in this version

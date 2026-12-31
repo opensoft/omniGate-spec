@@ -26,6 +26,7 @@ the slot tool.
 | Question | Choice |
 | --- | --- |
 | Which programs run on a machine? | A small helper for Windows, omniManager and omniSupervisor |
+| What is the helper called? | omniKeeper. The owner chose the name while ratifying the change |
 | In which language? | The helper in .NET 10, the other two in Rust. The service stays in Python |
 | Where does omniManager run? | In Windows, outside Linux |
 | Where does omniSupervisor run? | Directly in Linux as a system service, and not in a container |
@@ -34,5 +35,4 @@ the slot tool.
 
 ## What this record does not do
 
-**These answers do not ratify the change.** They allow no code, no machine and no pull request yet. A
-ratification names the exact revision and comes after the independent review.
+These answers did not ratify the change. The [ratification](ratification.md) came after them.

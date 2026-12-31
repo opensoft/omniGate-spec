@@ -12,7 +12,7 @@ what that specification says. These words are added here:
 - **Set-up file:** the one file that tells a test machine which test it belongs to.
 - **Slot:** the space in which one job runs. This version has one.
 - **omniSupervisor:** the service inside Linux that prepares, starts, watches, stops and empties the slot.
-- **Helper:** the small program in Windows that keeps Linux running and passes orders to omniSupervisor.
+- **omniKeeper:** the small program in Windows that keeps Linux running and passes orders to omniSupervisor.
 - **Command file:** a small file that defines one fixed command: its container image by digest, the program and its arguments, its inputs and its output. The digest of this file is the `command` in a permit.
 - **Journal mark:** the digest of the journal's last line. Each line holds the digest of the line before it, so one journal mark stands for the whole journal up to there.
 - **Not fit:** the machine asks for no work and says why in its health report.
@@ -66,9 +66,9 @@ only.
 omniManager SHALL open every connection itself, one call at a time, and only to the address in the
 set-up file. None of the three programs SHALL open a network port, offer a remote command or take an
 order from any other program on the machine or in the slot. The one exception is the short command
-with which the helper hands an order to omniSupervisor as root inside Linux. omniManager SHALL
-accept only the helper on its channel into Linux and SHALL refuse every program on another machine
-there. The helper SHALL obey only a channel that belongs to omniManager's account.
+with which omniKeeper hands an order to omniSupervisor as root inside Linux. omniManager SHALL
+accept only omniKeeper on its channel into Linux and SHALL refuse every program on another machine
+there. omniKeeper SHALL obey only a channel that belongs to omniManager's account.
 
 #### Scenario: Someone looks for a way in
 - **WHEN** the open network ports of the test machine are listed with their owners
@@ -84,13 +84,13 @@ there. The helper SHALL obey only a channel that belongs to omniManager's accoun
 
 #### Scenario: Another program pretends to be omniManager
 - **WHEN** a program under another account opens a channel with the same name while omniManager is down
-- **THEN** the helper passes none of its orders on
+- **THEN** omniKeeper passes none of its orders on
 
 ### Requirement: Three programs with separate rights
 
-The machine side SHALL consist of omniManager, the helper and omniSupervisor, each under its own
+The machine side SHALL consist of omniManager, omniKeeper and omniSupervisor, each under its own
 account. omniManager SHALL run in Windows and outside Linux. It SHALL be the only one that holds the
-machine's key, the set-up file and the journal. The helper SHALL keep Linux running while nobody is
+machine's key, the set-up file and the journal. omniKeeper SHALL keep Linux running while nobody is
 signed in, SHALL start it again by itself when it ends and SHALL pass on only the orders to prepare,
 start, extend, look, stop and empty. It SHALL read only the name of an order and how long to wait
 for its answer, SHALL pass the content on unchanged and SHALL pass each order on at most once. When
@@ -100,16 +100,16 @@ from root inside Linux, SHALL know no other order and SHALL carry out one at a t
 to stop SHALL NOT wait for another one. The account that runs a job SHALL have no rights over any of
 the three.
 
-#### Scenario: The helper looks for the key
-- **WHEN** a program under the helper's account or the job's account tries to open the key, the set-up file or the journal
+#### Scenario: omniKeeper looks for the key
+- **WHEN** a program under omniKeeper's account or the job's account tries to open the key, the set-up file or the journal
 - **THEN** Windows or Linux refuses it
 
-#### Scenario: The helper does not read the content
+#### Scenario: omniKeeper does not read the content
 - **WHEN** an order with a known name has a content that is no valid message
 - **THEN** the same bytes arrive at omniSupervisor, which refuses them
 
-#### Scenario: The helper gets an order that it does not know
-- **WHEN** an order with another name than these seven arrives at the helper
+#### Scenario: omniKeeper gets an order that it does not know
+- **WHEN** an order with another name than these seven arrives at omniKeeper
 - **THEN** it passes nothing on and answers with an error
 
 #### Scenario: Windows starts with nobody signed in
@@ -118,7 +118,7 @@ the three.
 
 #### Scenario: Linux ends while Windows keeps running
 - **WHEN** Linux is shut down, Windows keeps running and nobody does anything
-- **THEN** the helper has Linux ready again within 5 minutes, and omniManager asks for work again
+- **THEN** omniKeeper has Linux ready again within 5 minutes, and omniManager asks for work again
 
 ### Requirement: omniManager takes work only when the machine is fit
 
@@ -376,7 +376,7 @@ For a closed attempt it SHALL carry out no order except look, stop and empty.
 - **THEN** the command is not started again, the slot is emptied, and omniGate gets the proof that the work ended and no result
 
 #### Scenario: Linux ends during the job
-- **WHEN** Linux is shut down while the command runs, and the helper starts it again
+- **WHEN** Linux is shut down while the command runs, and omniKeeper starts it again
 - **THEN** neither omniSupervisor nor the container engine starts the command again, the slot is emptied, and omniGate gets the proof that the work ended and no result
 
 #### Scenario: The order to start gets no answer
@@ -449,7 +449,7 @@ job's account SHALL NOT be able to stop it, change its files or give it an order
 
 While a command runs, omniSupervisor SHALL measure at least every 2 seconds whether it still runs,
 its processor time, its memory, its number of processes and the size of its output. It SHALL do
-that, and SHALL stop the command at its time, by itself: also while omniManager and the helper are
+that, and SHALL stop the command at its time, by itself: also while omniManager and omniKeeper are
 down and while it carries out another order. The highest values SHALL outlive omniSupervisor itself.
 Its answer to the order to look SHALL carry the newest and the highest values, SHALL leave out what
 it could not measure and SHALL say so when a value covers only a part of the run. It SHALL say that
@@ -483,7 +483,7 @@ on processors, memory and number of processes SHALL stay in force while it is do
 - **THEN** the container engine's own events show at most one start for the attempt, and the proof says that the command ran, did not run or may have run as far as these events allow
 
 #### Scenario: Nobody asks for a while
-- **WHEN** omniManager and the helper are down for 1 minute, the command's memory rises and falls again in that time, and omniSupervisor then restarts
+- **WHEN** omniManager and omniKeeper are down for 1 minute, the command's memory rises and falls again in that time, and omniSupervisor then restarts
 - **THEN** its record shows no gap of more than 2 seconds before that restart, and the next answer to look carries the highest value
 
 #### Scenario: An order asks for more
@@ -515,7 +515,7 @@ SHALL stop the command at that time by itself.
 
 omniManager SHALL order the stop as well when one of these ends comes. When omniSupervisor has not
 confirmed within 45 seconds after that end that the command has stopped, omniManager SHALL write to
-the journal that it ends Linux, and SHALL have the helper do it. It SHALL count from the time in the
+the journal that it ends Linux, and SHALL have omniKeeper do it. It SHALL count from the time in the
 journal, also after a restart of its own. For an order from omniGate to stop, that is the time at
 which the order arrived. The run then has no outcome, and its proof SHALL name the end of Linux.
 Until the end of the command is shown, omniManager SHALL send no proof that it ended, and the
@@ -554,11 +554,11 @@ machine SHALL be not fit.
 - **THEN** Linux is ended within 1 minute after that, the command no longer runs, no result is sent, and omniGate gets the proof once Linux is back and the slot is empty
 
 #### Scenario: Linux is ended while another order waits
-- **WHEN** omniSupervisor does not answer an order, and the order to end Linux arrives at the helper in the meantime
+- **WHEN** omniSupervisor does not answer an order, and the order to end Linux arrives at omniKeeper in the meantime
 - **THEN** Linux is ended at once, the waiting order gets an error, and it is not given again
 
 #### Scenario: Linux cannot be ended
-- **WHEN** the helper answers that it could not end Linux
+- **WHEN** omniKeeper answers that it could not end Linux
 - **THEN** omniManager sends no proof, reports the machine as not fit and says that the command may still run
 
 #### Scenario: The machine sleeps past a limit

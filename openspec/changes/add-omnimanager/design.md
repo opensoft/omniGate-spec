@@ -40,10 +40,10 @@ private repositories in both cases.
 | Program | Language | Runs as | Holds |
 | --- | --- | --- | --- |
 | **omniManager** | Rust | Its own Windows service account without a password | The machine's key, the set-up file and the journal |
-| **Helper** | .NET 10 | A second Windows account that owns the Linux system. Nobody can sign in with it | Nothing |
+| **omniKeeper** | .NET 10 | A second Windows account that owns the Linux system. Nobody can sign in with it | Nothing |
 | **omniSupervisor** | Rust | A system service in Linux, as root and outside every container | Its own list of attempts that it was ordered to start |
 
-The owner chose this split on December 31. See the
+The owner chose this split and the name omniKeeper on December 31. See the
 [record](review/decisions.md#the-programs-on-a-machine).
 
 **omniManager stays in Windows, outside Linux.** The jobs run in Linux. A job that broke out of its
@@ -51,7 +51,7 @@ container could reach whatever Linux holds, so the key and the journal are not t
 also has to survive when Linux ends or is replaced. And one machine has one program that answers to
 omniGate, with one journal.
 
-**The rights and the key are apart.** The helper owns Linux, so Windows lets it become root inside
+**The rights and the key are apart.** omniKeeper owns Linux, so Windows lets it become root inside
 Linux. It holds no key. omniManager holds the key and has few rights in Windows. So nothing in Linux
 is trusted with the key, the set-up file or the journal, and omniManager treats every answer from
 Linux as a claim that it checks where it can.
@@ -66,11 +66,15 @@ machine, which the feature has to set up and check on a clean one. That matters 
 where omniSupervisor is root. Rust is also the same on a machine that has no Windows. Python, the
 language of the service, would bring its own runtime and many files to each machine.
 
-**.NET for the helper.** It does the Windows work: it is a service, owns Linux and will later create
+**.NET for omniKeeper.** It does the Windows work: it is a service, owns Linux and will later create
 virtual machines. Microsoft supports .NET for Windows services and for the interfaces that manage
-virtual machines. Linux inside Windows is managed by Windows' own `wsl` command in any language. The
-helper stays small. It reads only the name of an order and how long to wait, and passes the content
-on unchanged. So it needs no second reader for messages. It ships as one file with its own runtime.
+virtual machines. Linux inside Windows is managed by Windows' own `wsl` command in any language.
+omniKeeper stays small. It reads only the name of an order and how long to wait, and passes the
+content on unchanged. So it needs no second reader for messages. It ships as one file with its own
+runtime.
+
+**The name.** omniKeeper sets Linux up once and then keeps it running all the time. Earlier texts
+call it omniKeeper.
 
 This has a price. omniGate-code gets two new languages, each with its own folder, tools and checks.
 Rust's own library has no signatures, no JSON and no Windows services. The feature chooses a short
@@ -79,27 +83,27 @@ signatures agree with the service. The examples also fix the exact bytes of ever
 to Windows and Linux that Rust cannot check itself stay in one small part with its own tests.
 
 The constitution says today: "The code is Python 3.12 on Linux." It would say: "The service is
-Python 3.12 on Linux, and so is its test kit. The programs on a machine are Rust, except the helper
-that keeps Linux running under Windows. The helper is .NET 10." It becomes version 1.1.0, because
+Python 3.12 on Linux, and so is its test kit. The programs on a machine are Rust, except omniKeeper,
+which keeps Linux running under Windows. omniKeeper is .NET 10." It becomes version 1.1.0, because
 the new text allows something that the old one did not.
 
-**The helper should run as a Windows service,** because Windows starts a service again when it ends.
+**omniKeeper should run as a Windows service,** because Windows starts a service again when it ends.
 The trial showed Linux under a Windows start-up task and not under a service. Task 2.2 tries the
-service before anything builds on it. If that fails, the helper runs as the start-up task of the
+service before anything builds on it. If that fails, omniKeeper runs as the start-up task of the
 trial.
 
 ### 3. omniManager owns the channel
 
-omniManager opens a named pipe that only the helper's account may use, and refuses to start when the
-name is taken. The helper connects, reads which account owns the pipe, starts a short command as
+omniManager opens a named pipe that only omniKeeper's account may use, and refuses to start when the
+name is taken. omniKeeper connects, reads which account owns the pipe, starts a short command as
 root in Linux for each order, once, and hands back the answer. That command gives the order to
 omniSupervisor over a local socket that only root may open. Without that check, another program
 could take the name while omniManager is down. Windows also offers such pipes to other machines
 through file sharing, so omniManager refuses every client from the network. It opens no port of its
 own. There are six orders for omniSupervisor: prepare, start, extend, look, stop and empty. A
-seventh is for the helper itself: end Linux.
+seventh is for omniKeeper itself: end Linux.
 
-The helper also keeps Linux running. It starts Linux again in a loop of its own, because the retry
+omniKeeper also keeps Linux running. It starts Linux again in a loop of its own, because the retry
 of a Windows task did not do that in the [trial](review/linux-trial.md#what-else-it-showed).
 
 ### 4. The journal decides, not memory
@@ -115,7 +119,7 @@ of a Windows task did not do that in the [trial](review/linux-trial.md#what-else
 | Start confirmed by omniGate | The result is sent |
 | Contact: when the answered call was sent, and the end of the signed copy | omniSupervisor gets a later time to stop |
 | An order from omniGate to stop, with its time | The command is stopped |
-| Linux is ended on purpose | The helper ends it |
+| Linux is ended on purpose | omniKeeper ends it |
 | Result stored, with its digest | The slot is emptied |
 | Ended, or never started | Any proof is sent |
 | Result confirmed, proof confirmed, slot empty | The next request for work |
@@ -191,7 +195,7 @@ Linux gets no Windows drives or folders and cannot start Windows programs. That 
 switches: drives, Windows programs and graphics, which otherwise brings in a folder with drivers.
 Linux shows the same entry for Windows programs whether they are on or off, so omniSupervisor tries
 one after each start of Linux. The program for it only prints a line. These are settings, and root
-in Linux could undo them. The wall behind them is the helper's Windows account, which may read
+in Linux could undo them. The wall behind them is omniKeeper's Windows account, which may read
 nothing of omniManager's. The executor in a choice is this sandbox, named by the version and digest
 of omniSupervisor.
 
@@ -204,7 +208,7 @@ limits on processors, memory and processes in force in the meantime.
 
 **The time to stop has a second guard.** It would be lost if omniSupervisor stayed down. omniGate
 could then count the work as over while it still runs. So omniManager also orders the stop, and
-without a confirmation it has the helper end the whole Linux. That is slow and sure.
+without a confirmation it has omniKeeper end the whole Linux. That is slow and sure.
 
 ### 7. A throwaway machine with a private network
 
@@ -212,7 +216,7 @@ The test uses two virtual machines on one private switch without a way out:
 
 | Machine | Holds |
 | --- | --- |
-| **Test machine** | Windows, Linux inside it, omniManager, the helper and omniSupervisor |
+| **Test machine** | Windows, Linux inside it, omniManager, omniKeeper and omniSupervisor |
 | **Test server** | The omniGate service, its database, the stand-ins and the test kit |
 
 Both take their time from the computer that hosts them, and the service uses its real clock.
@@ -309,12 +313,12 @@ Nothing in this part is built now. It says why the pieces are cut this way.
 - **openBot.** Later each job of an agent gets its own container with openBot in it. omniSupervisor then
   starts, limits, watches and stops that container as it does here. openBot watches the agent inside: its
   actions, its model keys and its spending.
-- **Jobs that need Windows.** They run in a virtual machine with Windows, which the helper creates. The
+- **Jobs that need Windows.** They run in a virtual machine with Windows, which omniKeeper creates. The
   same omniSupervisor, built for Windows, runs in it beside the job. What starts, watches and counts is
   shared code. What sets a limit differs in Windows, so that part is kept apart from the beginning.
 - **Jobs with administrator rights in their own Linux.** Such a job could change omniSupervisor. The
   limits then have to come from Windows, which can cap or shut down that whole Linux.
-- **Machines without Windows.** omniManager and omniSupervisor stay, and the helper is left out.
+- **Machines without Windows.** omniManager and omniSupervisor stay, and omniKeeper is left out.
 
 Each of these needs its own change.
 
@@ -324,8 +328,8 @@ Each of these needs its own change.
 | --- | --- |
 | Linux's clock may stand still while the computer sleeps | omniManager checks every limit before each call and order, and no job starts while the two clocks differ. Only when omniManager is down too, omniSupervisor stops the command late |
 | The draft Foundry rules change | Task 1.6 compares again, and both formats stay provisional |
-| Two new languages in omniGate-code | Each stays in its own folder with its own checks. The published examples are the only link to the service, and the helper reads no content |
-| omniSupervisor ends or freezes during a job | Linux starts it again, and the time to stop is on the disk. If it stays down, omniManager has the helper end Linux at that time. Only when omniManager is down for good as well, the command stops late |
+| Two new languages in omniGate-code | Each stays in its own folder with its own checks. The published examples are the only link to the service, and omniKeeper reads no content |
+| omniSupervisor ends or freezes during a job | Linux starts it again, and the time to stop is on the disk. If it stays down, omniManager has omniKeeper end Linux at that time. Only when omniManager is down for good as well, the command stops late |
 | Someone uses this version for real work | It has no such mode, refuses managed machines and is not packaged for installation |
 | A power cut loses the observer's last event | It writes each event to the disk at once, and omniSupervisor's list is compared with it. A difference fails the test |
 | The test machine is slow | Time limits belong to the test's settings. No rule depends on speed |

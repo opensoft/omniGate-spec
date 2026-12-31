@@ -5,7 +5,7 @@ the Foundry drafts, the constitution and the code of the service. The reviewer c
 author then checked each finding in the texts and the code before correcting anything.
 
 The parts up to the third reading keep their words. They call omniSupervisor the slot tool, and all
-three programs were still .NET 10 then.
+three programs were still .NET 10 then. The whole record calls omniKeeper the helper.
 
 **Result: 32 findings.** Four blocked the change, 19 had to be fixed and nine were small. All 32 were
 right and are answered below. One of them needed the owner, who has answered it, see question 5 in the
