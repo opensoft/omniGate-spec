@@ -80,7 +80,7 @@ relative to omniGate-code. The commands run in the Python 3.12 environment of
 - The tasks were not committed one by one. Each commit of omniGate-code holds several of them with their tests.
 - The `files:` lists were corrected after the build. Some modules became others than planned, and `plan.md` shows the result.
 - Opus wrote the tasks marked `[S]` as well.
-- The [record](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md) of T035 lists what three reviewers found and what is left.
+- The [record](../../openspec/changes/archive/2026-12-30-add-standalone-service/review/code-review.md) of T035 lists what five reviewers found and what is left.
 
 ## Land
 
