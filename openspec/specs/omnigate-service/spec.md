@@ -252,25 +252,10 @@ no effect and may be sent again, or has an unknown effect.
 - **THEN** the answer lists the operations, versions and limits, and names no machine, worker, worker copy, executor or launcher
 
 ### Requirement: Only an eligible machine gets a job
-
-The service SHALL place a job only on a machine where all of these are current and agree:
-
+The service SHALL place a job only if all nine conditions in the three machine eligibility parts are current and agree. Part 1 requires:
 - the machine's lease
 - the machine's health report, no older than its limit
 - the machine's report that it holds a worker copy whose profile is qualified for the skill and the fixed command, with at least one such copy left for this job
-- ring membership, the owner's selection of the ring, the device plan, and consent to install and to run work
-- a setup from the publisher's signed release and a passed ring qualification for that profile
-- escape test evidence for level 1 that covers the needed setup, its network and at least one listed executor, and is at most 30 days old
-- no security update for the machine's operating system or isolation software that has waited for 7 days
-- a ring that permits the job's source and kind of work, and a release of the job's data for that ring
-- capacity on the machine and the ring
-
-A machine's report of its worker copies SHALL count as a hint only. Copies are left for a job
-when more of them are [free](#requirement-the-machine-side-chooses-the-worker) than there are
-open attempts on that machine that still have to choose. A held attempt does not choose any
-more. The check of the choice SHALL decide whether a worker may do the job. In this version
-the stand-ins SHALL supply this evidence ready-made. Missing, old or conflicting evidence
-SHALL exclude the machine, and an operator SHALL be able to see why.
 
 #### Scenario: A machine reports no fitting worker
 - **WHEN** a machine's report shows no worker copy with a qualified profile that is left for the job
@@ -299,6 +284,42 @@ SHALL exclude the machine, and an operator SHALL be able to see why.
 #### Scenario: A security update has waited too long
 - **WHEN** a machine's evidence shows a security update that has waited for 7 days
 - **THEN** the machine receives no new job until it is updated and has new evidence
+
+#### Scenario: Every placement requires an eligible machine
+
+- **WHEN** this requirement applies
+- **THEN** all the following obligations apply without exception
+
+A machine's report of its worker copies SHALL count as a hint only. Copies are left for a job
+when more of them are [free](#requirement-the-machine-side-chooses-the-worker) than there are
+open attempts on that machine that still have to choose. A held attempt does not choose any
+more. The check of the choice SHALL decide whether a worker may do the job. In this version
+the stand-ins SHALL supply this evidence ready-made. Missing, old or conflicting evidence
+SHALL exclude the machine, and an operator SHALL be able to see why.
+
+### Requirement: Machine eligibility part 2 covers the ring and setup
+
+All three parts apply together. The service SHALL also require current, consistent evidence of:
+- ring membership, the owner's selection of the ring, the device plan, and consent to install and to run work
+- a setup from the publisher's signed release and a passed ring qualification for that profile
+- escape test evidence for level 1 that covers the needed setup, its network and at least one listed executor, and is at most 30 days old
+
+#### Scenario: The service excludes a machine with stale escape evidence
+
+- **WHEN** any setup or ring check fails, including escape evidence older than 30 days
+- **THEN** the machine is excluded even when its health and capacity checks pass
+
+### Requirement: Machine eligibility part 3 covers updates and capacity
+
+All three parts apply together. The service SHALL also require current, consistent evidence of:
+- no security update for the machine's operating system or isolation software that has waited for 7 days
+- a ring that permits the job's source and kind of work, and a release of the job's data for that ring
+- capacity on the machine and the ring
+
+#### Scenario: Capacity and release checks apply to every placement
+
+- **WHEN** a job is considered for a machine
+- **THEN** missing capacity on either the machine or the ring, an overdue security update or a missing release excludes the machine
 
 ### Requirement: Placement and reservation are one step
 
